@@ -12,4 +12,3 @@ La documentación del proyecto vive en `docs/`; se enlaza y no se copia para que
 | Arquitectura (multi-tenant, cola sin conexión) | [docs/arquitectura](../../../../docs/arquitectura) |
 | Diagramas | [docs/diagrams](../../../../docs/diagrams) |
 | Diseño y mockups | [docs/design-system](../../../../docs/design-system) · [docs/mockups](../../../../docs/mockups) |
-| Auditoría (2026-11-19) | [docs/auditoria/auditoria-2026-11-19.md](../../../../docs/auditoria/auditoria-2026-11-19.md) |
