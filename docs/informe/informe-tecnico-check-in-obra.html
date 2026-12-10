@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Informe Técnico Check-In-Obra</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Concepto: informe de obra. Columna de lectura con índice lateral, diagramas sobre papel liso,
+   colores tomados del tema de la app (pizarra + naranja de obra). */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --paper:#F8FAFC; --paper-2:#F1F5F9; --card:#FFFFFF;
+  --ink:#334155; --ink-strong:#0F172A; --muted:#64748B; --soft:#566579;
+  --rule:rgba(51,65,85,.14); --rule-solid:#CBD5E1;
+  --accent:#C2410C; --accent-tint:rgba(234,88,12,.08); --accent-soft:#FFF7ED;
+  --link:#1D4ED8;
+  --ok:#047857; --ok-tint:#ECFDF5; --warn:#B45309; --warn-tint:#FFFBEB; --bad:#B91C1C; --bad-tint:#FEF2F2;
+  --ink-02:rgba(51,65,85,.03); --ink-05:rgba(51,65,85,.06); --ink-20:rgba(51,65,85,.28); --ink-30:rgba(51,65,85,.38);
+  --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Instrument Serif','Times New Roman',serif;
+  --mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F172A; --paper-2:#1E293B; --card:#162033;
+    --ink:#E2E8F0; --ink-strong:#F8FAFC; --muted:#94A3B8; --soft:#A9B7CB;
+    --rule:rgba(226,232,240,.14); --rule-solid:#334155;
+    --accent:#FB923C; --accent-tint:rgba(251,146,60,.13); --accent-soft:#2A1A0E;
+    --link:#7AB0FF;
+    --ok:#34D399; --ok-tint:#0C2A22; --warn:#FBBF24; --warn-tint:#2B2209; --bad:#F87171; --bad-tint:#2D1517;
+    --ink-02:rgba(226,232,240,.04); --ink-05:rgba(226,232,240,.07); --ink-20:rgba(226,232,240,.30); --ink-30:rgba(226,232,240,.40);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F172A; --paper-2:#1E293B; --card:#162033;
+  --ink:#E2E8F0; --ink-strong:#F8FAFC; --muted:#94A3B8; --soft:#A9B7CB;
+  --rule:rgba(226,232,240,.14); --rule-solid:#334155;
+  --accent:#FB923C; --accent-tint:rgba(251,146,60,.13); --accent-soft:#2A1A0E;
+  --link:#7AB0FF;
+  --ok:#34D399; --ok-tint:#0C2A22; --warn:#FBBF24; --warn-tint:#2B2209; --bad:#F87171; --bad-tint:#2D1517;
+  --ink-02:rgba(226,232,240,.04); --ink-05:rgba(226,232,240,.07); --ink-20:rgba(226,232,240,.30); --ink-30:rgba(226,232,240,.40);
+  color-scheme:dark;
+}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:2rem 4rem}
+.shell{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}
+@media (min-width:1100px){.shell{grid-template-columns:232px minmax(0,1fr);gap:3rem}}
+main{min-width:0}
+
+/* índice */
+.toc{font-size:.875rem}
+.toc .toc-title{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  padding:0 0 .5rem;margin:0}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.25rem .5rem}
+.toc li{margin:0}
+.toc a{border-left:0 !important;border:1px solid var(--rule);border-radius:999px;padding:.2rem .7rem !important}
+.toc .sub{display:none}
+.toc a{display:block;padding:.28rem .6rem;border-left:2px solid var(--rule);color:var(--ink);text-decoration:none}
+.toc a:hover,.toc a:focus-visible{color:var(--accent);outline:none}
+.toc .sub a{padding-left:1.4rem;color:var(--soft);font-size:.82rem}
+@media (min-width:1100px){
+  .toc{position:sticky;top:1.5rem;align-self:start;max-height:calc(100vh - 3rem);overflow:auto}
+  .toc ol{display:grid;gap:.1rem}
+  .toc a{border:0 !important;border-left:2px solid var(--rule) !important;border-radius:0;padding:.28rem .6rem !important}
+  .toc a:hover,.toc a:focus-visible{border-left-color:var(--accent) !important}
+  .toc .sub{display:list-item}
+}
+
+/* cabecera */
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 .75rem}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.1rem,4vw + 1rem,3.4rem);line-height:1.04;letter-spacing:-.02em;
+  margin:0 0 1rem;color:var(--ink-strong);text-wrap:balance}
+.dek{font-size:1.15rem;max-width:62ch;color:var(--ink);margin:0 0 1.25rem}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;font-family:var(--mono);font-size:.76rem;color:var(--muted);margin:0 0 2rem}
+
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,2vw + 1rem,2.35rem);line-height:1.1;letter-spacing:-.015em;
+  margin:0 0 .6rem;color:var(--ink-strong);text-wrap:balance}
+h3{font-size:1.1rem;font-weight:600;margin:2rem 0 .4rem;color:var(--ink-strong);text-wrap:balance}
+h4{font-size:.95rem;font-weight:600;margin:1.4rem 0 .3rem;color:var(--ink-strong)}
+section{padding-top:3.5rem;border-top:1px solid var(--rule);margin-top:3.5rem}
+section.first{border-top:0;margin-top:0;padding-top:0}
+p{margin:.6rem 0;max-width:72ch}
+ul,ol{max-width:72ch;padding-left:1.25rem;margin:.6rem 0}
+li{margin:.3rem 0}
+a{color:var(--link)}
+code{font-family:var(--mono);font-size:.84em;background:var(--ink-05);padding:.08rem .35rem;border-radius:4px;overflow-wrap:anywhere}
+pre{font-family:var(--mono);font-size:.82rem;line-height:1.55;background:var(--paper-2);border:1px solid var(--rule);border-radius:6px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:1rem 0;max-width:100%}
+pre code{background:none;padding:0;font-size:inherit}
+strong{font-weight:600;color:var(--ink-strong)}
+.lead{font-size:1.06rem}
+
+/* caja "En simple" */
+.simple{background:var(--paper-2);border:1px solid var(--rule);border-radius:6px;padding:1rem 1.25rem;margin:1.25rem 0;max-width:76ch}
+.simple .eyebrow{margin-bottom:.35rem;color:var(--accent)}
+.simple p{margin:.35rem 0}
+.note{border:1px solid var(--rule-solid);border-radius:6px;padding:.9rem 1.1rem;margin:1.25rem 0;max-width:76ch;background:var(--card)}
+.note.warn{border-color:var(--warn);background:var(--warn-tint)}
+.note.proposal{border-color:var(--accent);background:var(--accent-soft)}
+.note .eyebrow{margin-bottom:.3rem}
+.note.warn .eyebrow{color:var(--warn)}
+.note.proposal .eyebrow{color:var(--accent)}
+.note p{margin:.3rem 0}
+
+/* cifras */
+.stats{display:grid;grid-template-columns:1.2fr 1fr .9fr 1fr;gap:1rem;margin:1.5rem 0}
+@media (max-width:860px){.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:1rem 1.1rem;min-width:0}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:2.4rem;line-height:1;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:.85rem;color:var(--ink);margin-top:.35rem}
+.stat small{display:block;font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-top:.4rem}
+
+/* tablas */
+.table-wrap{overflow-x:auto;margin:1rem 0;border:1px solid var(--rule);border-radius:6px;background:var(--card);max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:.65rem .8rem;border-bottom:1px solid var(--rule)}
+th{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;
+  background:var(--paper-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td strong{white-space:nowrap}
+td:first-child code{white-space:nowrap}
+tr.pick td{background:var(--accent-tint)}
+
+/* etiquetas de estado */
+.pill{display:inline-block;font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;padding:.12rem .5rem;
+  border-radius:999px;border:1px solid currentColor;white-space:nowrap;line-height:1.5}
+.pill.ok{color:var(--ok);background:var(--ok-tint)}
+.pill.warn{color:var(--warn);background:var(--warn-tint)}
+.pill.bad{color:var(--bad);background:var(--bad-tint)}
+.pill.plan{color:var(--accent);background:var(--accent-soft)}
+.pill.neutral{color:var(--muted);background:var(--paper-2)}
+
+/* figuras */
+figure{margin:1.5rem 0;max-width:100%}
+figcaption{font-size:.86rem;color:var(--soft);margin-top:.5rem;max-width:80ch}
+figcaption b{color:var(--ink-strong);font-weight:600}
+.diagram-container{width:100%;overflow-x:auto;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.5rem 0;background:var(--paper)}
+svg.diagram{display:block;width:100%;height:auto}
+.bg,.mask{fill:var(--paper)}
+.box{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+.box-focal{fill:var(--accent-tint);stroke:var(--accent)}
+.box-store{fill:var(--ink-05);stroke:var(--muted)}
+.box-ext{fill:var(--ink-02);stroke:var(--ink-30)}
+.box-user{fill:var(--paper-2);stroke:var(--ink)}
+.tag{fill:none;stroke:var(--muted);stroke-width:.8}
+.t-tag{font:500 7px var(--mono);fill:var(--muted);letter-spacing:.08em}
+.t-name{font:600 12px var(--sans);fill:var(--ink)}
+.t-sub{font:400 9px var(--mono);fill:var(--soft)}
+.t-arrow{font:500 8px var(--mono);fill:var(--soft);letter-spacing:.06em}
+.t-eyebrow{font:500 8px var(--mono);fill:var(--muted);letter-spacing:.12em}
+.t-layer{font:600 14px var(--sans);fill:var(--ink)}
+.t-tag-lg{font:500 9px var(--mono);fill:var(--muted);letter-spacing:.08em}
+.t-chip{font:500 12px var(--sans);fill:var(--ink)}
+.t-chip-s{font:600 10px var(--sans);fill:var(--ink)}
+.ln{fill:none;stroke:var(--muted);stroke-width:1.2}
+.ln-accent{stroke:var(--accent)}
+.ln-link{stroke:var(--link)}
+.dash{stroke-dasharray:5 4}
+.mk-muted{fill:var(--muted)}.mk-accent{fill:var(--accent)}.mk-link{fill:var(--link)}
+.zone{fill:var(--ink-02);stroke:var(--ink-20);stroke-width:1;stroke-dasharray:4 4}
+.hair{stroke:var(--rule);stroke-width:.8;fill:none}
+.life{stroke:var(--ink-20);stroke-width:1;stroke-dasharray:3 3}
+.layer{fill:var(--paper);stroke:var(--rule-solid);stroke-width:1}
+.layer-focal{fill:var(--accent-tint);stroke:var(--accent)}
+.chip{fill:var(--ink-05);stroke:var(--muted);stroke-width:.8}
+.dot{fill:var(--ink)}.dot-accent{fill:var(--accent)}
+.rchip{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+.cell-bg{fill:var(--paper)}.cell{fill:var(--ink)}
+.cell-focal{fill:var(--accent);fill-opacity:.85;stroke:var(--accent)}
+
+/* pasos */
+ol.steps{list-style:none;padding:0;counter-reset:s;max-width:76ch}
+ol.steps li{counter-increment:s;position:relative;padding:.1rem 0 .1rem 2.6rem;margin:.7rem 0}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:.05rem;width:1.8rem;height:1.8rem;border-radius:50%;
+  border:1px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:.78rem;color:var(--ink-strong)}
+
+/* costos */
+.bars{display:grid;gap:.55rem;margin:1rem 0;max-width:760px}
+.bar-row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 112px;gap:.8rem;align-items:center;font-size:.85rem}
+@media (max-width:560px){.bar-row{grid-template-columns:minmax(0,1fr) auto}.bar-row .track{grid-column:1 / -1;order:3}}
+.track{height:14px;background:var(--paper-2);border-radius:3px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--muted);border-radius:3px}
+.fill.pick{background:var(--accent)}
+.bar-row .val{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:.78rem;color:var(--ink-strong);white-space:nowrap}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:1.25rem}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.two>*{min-width:0}
+dl.gloss{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:.1rem 1.25rem;max-width:80ch;margin:1rem 0}
+dl.gloss dt{font-weight:600;color:var(--ink-strong);padding:.5rem 0;border-top:1px solid var(--rule)}
+dl.gloss dd{margin:0;padding:.5rem 0;border-top:1px solid var(--rule)}
+@media (max-width:560px){dl.gloss{grid-template-columns:1fr}dl.gloss dd{border-top:0;padding-top:0}}
+footer{margin-top:4rem;padding-top:1.5rem;border-top:1px solid var(--rule);font-size:.84rem;color:var(--soft)}
+footer ul{max-width:80ch}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+@media print{
+  .toc{display:none}.shell{display:block}
+  .diagram-container{overflow:visible}svg.diagram{min-width:0 !important}
+  section{break-inside:avoid-page}
+}
+</style>
+</head>
+<body>
+<div class="shell"><nav class="toc" aria-label="Contenido"><p class="toc-title">Contenido</p><ol><li><a href="#resumen">Resumen</a></li><li><a href="#tecnologias">Tecnologías</a></li><li><a href="#vistas">Vistas 4+1</a></li><li class="sub"><a href="#v-escenarios">Escenarios</a></li><li class="sub"><a href="#v-logica">Lógica</a></li><li class="sub"><a href="#v-procesos">Procesos</a></li><li class="sub"><a href="#v-desarrollo">Desarrollo</a></li><li class="sub"><a href="#v-fisica">Física</a></li><li><a href="#multitenant">Multitenant</a></li><li class="sub"><a href="#alta">Empresa nueva</a></li><li><a href="#despliegue">Despliegue y costos</a></li><li><a href="#cicd">GitHub Actions y cambios</a></li><li class="sub"><a href="#cambios-produccion">Cambios a producción</a></li><li><a href="#openbao">OpenBao</a></li><li><a href="#pruebas">Pruebas</a></li><li><a href="#ramas">Ramas de Git</a></li><li><a href="#riesgos">Matriz de riesgos</a></li><li><a href="#glosario">Glosario</a></li></ol></nav><main>
+<header>
+  <p class="eyebrow">Informe técnico · Check-In-Obra · 30 de noviembre de 2026</p>
+  <h1>Cómo está hecho Check-In-Obra, y por qué funciona</h1>
+  <p class="dek">Una guía para todo el grupo de desarrollo: qué tecnologías usamos, para qué sirve cada una, cómo se ve
+  el sistema desde cinco ángulos, cómo se atiende a una empresa cliente nueva, cuánto costaría ponerlo en internet, cómo
+  nos organizamos con las ramas de Git y qué puede salir mal.</p>
+  <p class="meta"><span>Repositorio: Capstone_Check-In-Obra</span><span>Rama de lectura: main</span><span>Cifras contadas en el código el 2026-11-30</span></p>
+</header>
+
+<section class="first" id="resumen">
+  <h2>Resumen</h2>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Una constructora chica que instala tabiques y cielos necesita saber, <strong>mientras la obra sigue abierta</strong>,
+  cuánto material gastó, qué herramientas están en manos de quién y si se está pasando del presupuesto. Hoy lo anota
+  en un cuaderno. Check-In-Obra reemplaza el cuaderno por una app de Android y una API que guarda todo en una base de datos.</p></div>
+  <p class="lead">Cuatro personas usan la app, y cada una ve solo lo que le toca. Una quinta persona, el
+  <strong>operador de plataforma</strong>, no usa la app: es quien da de alta a las empresas clientes.</p>
+  <div class="table-wrap"><table><thead><tr><th>Persona</th><th>Qué necesita</th><th>Qué hace en la app</th></tr></thead><tbody>
+  <tr><td><strong>Bodeguero</strong></td><td>Saber qué queda, qué salió y quién tiene qué, con guantes puestos</td><td>Recibe y despacha material, presta herramientas, escanea QR</td></tr>
+  <tr><td><strong>Administrador</strong></td><td>Ordenar la empresa</td><td>Catálogo y precios, usuarios, obras, importación desde Excel</td></tr>
+  <tr><td><strong>Jefe de terreno</strong></td><td>Controlar el costo de la obra</td><td>Cubica, arma y congela el presupuesto, mira la desviación</td></tr>
+  <tr><td><strong>Trabajador</strong></td><td>Pedir sin caminar hasta la bodega</td><td>Muestra su QR y pide material o herramientas</td></tr>
+  <tr><td><strong>Operador de plataforma</strong></td><td>Atender a las empresas clientes</td><td>Da de alta, suspende y reactiva empresas (solo por la API)</td></tr>
+  </tbody></table></div>
+  <div class="stats">
+    <div class="stat"><b>106</b><span>endpoints de la API</span><small>ESPECIFICACION §13, 22-nov</small></div>
+    <div class="stat"><b>21</b><span>entidades JPA en 9 paquetes</span><small>contadas en el código</small></div>
+    <div class="stat"><b>578</b><span>pruebas del backend</span><small>74 archivos · @Test</small></div>
+    <div class="stat"><b>613</b><span>pruebas de la app</span><small>43 archivos de Flutter</small></div>
+  </div>
+  <div class="note"><p class="eyebrow">Cómo leer este informe</p>
+  <p>Cada sección empieza con una caja <strong>En simple</strong> que explica la idea con una comparación cotidiana, y sigue con el
+  detalle técnico. Lo que ya existe en el código está escrito como hecho. Lo que todavía no existe lleva la etiqueta
+  <span class="pill plan">propuesta</span> y se dibuja aparte. Lo que no pude verificar lo digo en la última sección.</p></div>
+</section>
+
+<section id="tecnologias">
+  <h2>Tecnologías: qué son, para qué sirven y por qué encajan</h2>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Armar este sistema es como armar una bodega real. Hace falta un <strong>archivador</strong> (la base de datos), un
+  <strong>empleado que responde</strong> (la API), un <strong>carnet</strong> para saber quién es quién (JWT), un
+  <strong>portero con candado</strong> (HTTPS) y un <strong>revisor</strong> que no deja entrar nada roto (la integración continua).
+  Cada tecnología de la tabla cumple uno de esos papeles.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Tecnología</th><th>Qué es</th><th>Para qué la usamos</th><th>Por qué encaja con el proyecto</th></tr></thead><tbody>
+  <tr><td><strong>Spring Boot 4.2</strong><br><small>Java 21</small></td><td>El empleado que atiende cada pedido que llega a la API.</td><td>Reglas del negocio, seguridad, acceso a datos. 9 paquetes por dominio.</td><td>Es maduro y tiene seguridad, validación y transacciones listas. El kardex necesita transacciones: un movimiento se guarda entero o no se guarda.</td></tr>
+  <tr><td><strong>PostgreSQL 16</strong></td><td>Un archivador enorme y ordenado, con candados.</td><td>Guarda obras, materiales, movimientos y usuarios. Una base por empresa y un catálogo aparte.</td><td>Permite crear bases y roles por empresa, y bloquear filas (el lock sobre la obra evita que dos despachos dejen el stock en negativo).</td></tr>
+  <tr><td><strong>Flyway</strong></td><td>El diario de cambios del archivador.</td><td>Cada cambio de estructura es un archivo numerado (V1, V3…V16). Corre por base.</td><td>Con una base por empresa, todas tienen que quedar con la misma estructura. Flyway lo garantiza y lo repite en cada alta.</td></tr>
+  <tr><td><strong>JWT</strong> (jjwt 0.13)</td><td>Una pulsera de parque de diversiones: dice quién eres y qué puedes tocar.</td><td>El token lleva usuario, rol y <code>empresaId</code>. Dura 30 minutos; el refresh dura 7 días y rota.</td><td>La API no guarda sesiones en memoria, y el <code>empresaId</code> del token decide en qué base se trabaja.</td></tr>
+  <tr><td><strong>Spring Security + BCrypt</strong></td><td>El guardia de la puerta.</td><td>Roles con <code>@PreAuthorize</code>, bloqueo tras 5 intentos fallidos, PIN y claves con hash.</td><td>Cinco roles distintos y un token de plataforma que no puede tocar rutas de empresa.</td></tr>
+  <tr><td><strong>Flutter 3.47 + Riverpod + dio</strong></td><td>El lenguaje con el que se hace la app, el que ordena su estado y el que habla con la API.</td><td>App Android con 40 pantallas. Los tokens van en <code>flutter_secure_storage</code>.</td><td>Un solo código para el equipo, y buen soporte de cámara para escanear QR.</td></tr>
+  <tr><td><strong>QR (mobile_scanner)</strong></td><td>Un código de barras cuadrado que la cámara lee.</td><td>Credencial del trabajador (código de 120 s) y etiquetas de herramientas.</td><td>En obra no se escribe: se apunta y se escanea.</td></tr>
+  <tr><td><strong>Apache POI 6</strong></td><td>Un lector de planillas Excel.</td><td>Importación masiva de materiales y herramientas. Simula primero y es todo o nada.</td><td>Las constructoras ya tienen sus precios en Excel.</td></tr>
+  <tr><td><strong>Docker Compose</strong></td><td>Una caja que trae el sistema armado.</td><td><code>docker compose up</code> levanta backend y base en cualquier computador.</td><td>Todo el grupo corre lo mismo, en Ubuntu y en Windows.</td></tr>
+  <tr><td><strong>Caddy 2</strong></td><td>Un portero que le pone candado a la conexión.</td><td>HTTPS automático con Let's Encrypt, y reenvío al backend.</td><td>La app de producción exige <code>https://</code>. Caddy lo resuelve con un archivo de pocas líneas.</td></tr>
+  <tr><td><strong>GitHub Actions + Dependabot</strong></td><td>Un revisor automático que no se cansa.</td><td>En cada PR compila, corre las pruebas con Postgres real, analiza la app y construye el APK de prueba.</td><td>Ninguna rama protegida recibe código que no compile ni pase sus pruebas (RNF-10).</td></tr>
+  <tr><td><strong>OpenStreetMap + flutter_map</strong></td><td>El mapa donde se ven las obras.</td><td>Ubicación de cada obra.</td><td>Sin costo, pero usa servidores públicos con límites de uso: hay que cambiarlos antes de tener muchos usuarios.</td></tr>
+  <tr class="pick"><td><strong>Cloudflare</strong> <span class="pill plan">propuesta</span></td><td>Una recepción delante de tu casa que filtra a los visitantes.</td><td>DNS, proxy, protección DDoS y reglas WAF delante del servidor.</td><td>El plan Free alcanza para empezar y esconde la dirección real del VPS.</td></tr>
+  <tr class="pick"><td><strong>Contabo VPS</strong> <span class="pill plan">propuesta</span></td><td>Un computador alquilado que está siempre prendido.</td><td>Donde viviría el sistema en internet.</td><td>Precio bajo por la cantidad de RAM y disco. Ver costos más abajo.</td></tr>
+  <tr class="pick"><td><strong>OpenBao</strong> <span class="pill plan">propuesta</span></td><td>Una caja fuerte con candado de varias llaves.</td><td>Guarda las claves secretas fuera de archivos y de <code>.env</code>.</td><td>El sistema ya referencia sus secretos por nombre (<code>secreto_ref</code>), así que cambiar dónde viven es un cambio acotado.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="vistas">
+  <h2>El sistema visto desde cinco ángulos (modelo 4+1)</h2>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Imagina una casa. El arquitecto no usa un solo plano: hay uno de las <strong>habitaciones</strong>, otro de los
+  <strong>cables y las cañerías</strong>, otro de <strong>cómo se construyó</strong>, otro de <strong>dónde está el terreno</strong>.
+  Y además hay una historia: <strong>una familia que vive ahí</strong>. Con un software pasa igual. El modelo 4+1 propone cuatro
+  planos y un quinto que los amarra con ejemplos reales.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Vista</th><th>Pregunta que responde</th><th>Para quién</th><th>Diagrama</th></tr></thead><tbody>
+  <tr><td><strong>Escenarios</strong> (el +1)</td><td>¿Qué hacen las personas con el sistema?</td><td>Todos</td><td>Carriles por rol</td></tr>
+  <tr><td><strong>Lógica</strong></td><td>¿Qué piezas tiene y quién depende de quién?</td><td>Quien programa el backend</td><td>Grafo de dependencias</td></tr>
+  <tr><td><strong>Procesos</strong></td><td>¿Qué pasa en el tiempo cuando llega una petición?</td><td>Quien depura errores</td><td>Secuencia</td></tr>
+  <tr><td><strong>Desarrollo</strong></td><td>¿Cómo está organizado el código?</td><td>Quien se suma al equipo</td><td>Pila de capas</td></tr>
+  <tr><td><strong>Física</strong></td><td>¿En qué computadores corre?</td><td>Quien despliega</td><td>Despliegue, hoy y propuesto</td></tr>
+  </tbody></table></div>
+
+  <h3 id="v-escenarios">1 · Escenarios: un día de trabajo</h3>
+  <p>Estos son los casos de uso que justifican todo lo demás. El administrador carga el catálogo, el jefe de terreno cubica y
+  congela el presupuesto, el trabajador pide material con su QR, el bodeguero despacha y el kardex anota, y el jefe ve la desviación
+  contra lo presupuestado.</p>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 520" role="img" aria-labelledby="escenarios-title escenarios-desc" xmlns="http://www.w3.org/2000/svg"><title id="escenarios-title">Un día con Check-In-Obra, por rol</title><desc id="escenarios-desc">Carriles por rol que muestran cómo el catálogo del administrador llega al presupuesto del jefe, al pedido del trabajador, al despacho del bodeguero y de vuelta a la desviación del jefe.</desc><defs><marker id="escenarios-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="escenarios-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="escenarios-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><line class="hair" x1="16" y1="48" x2="944" y2="48"/><text class="t-eyebrow" x="24" y="99">ADMINISTRADOR</text><line class="hair" x1="16" y1="144" x2="944" y2="144"/><text class="t-eyebrow" x="24" y="195">JEFE DE TERRENO</text><line class="hair" x1="16" y1="240" x2="944" y2="240"/><text class="t-eyebrow" x="24" y="291">TRABAJADOR</text><line class="hair" x1="16" y1="336" x2="944" y2="336"/><text class="t-eyebrow" x="24" y="387">BODEGUERO</text><line class="hair" x1="16" y1="432" x2="944" y2="432"/><path class="ln" d="M288,96 L296,96 Q304,96 304,104 L304,184 Q304,192 312,192 L320,192" marker-end="url(#escenarios-m-muted)"/><path class="ln" d="M448,192 L456,192 Q464,192 464,200 L464,280 Q464,288 472,288 L480,288" marker-end="url(#escenarios-m-muted)"/><path class="ln" d="M608,288 L616,288 Q624,288 624,296 L624,376 Q624,384 632,384 L640,384" marker-end="url(#escenarios-m-muted)"/><path class="ln ln-accent" d="M768,384 L776,384 Q784,384 784,376 L784,200 Q784,192 792,192 L800,192" marker-end="url(#escenarios-m-accent)"/><rect class="mask" x="312.0" y="138.0" width="45.0" height="12" rx="2"/><text class="t-arrow" x="334.5" y="147.0" text-anchor="middle">PRECIOS</text><rect class="mask" x="472.0" y="234.0" width="55.0" height="12" rx="2"/><text class="t-arrow" x="499.5" y="243.0" text-anchor="middle">CONGELADO</text><rect class="mask" x="632.0" y="330.0" width="55.0" height="12" rx="2"/><text class="t-arrow" x="659.5" y="339.0" text-anchor="middle">SOLICITUD</text><rect class="mask" x="792.0" y="282.0" width="40.0" height="12" rx="2"/><text class="t-arrow" x="812.0" y="291.0" text-anchor="middle">KARDEX</text><rect class="mask" x="160" y="60" width="128" height="72" rx="6"/><rect class="box" x="160" y="60" width="128" height="72" rx="6"/><text class="t-name" x="224.0" y="86" text-anchor="middle">Carga catálogo</text><text class="t-name" x="224.0" y="100" text-anchor="middle">y precios</text><text class="t-sub" x="224.0" y="116" text-anchor="middle">planilla .xlsx</text><rect class="mask" x="320" y="156" width="128" height="72" rx="6"/><rect class="box" x="320" y="156" width="128" height="72" rx="6"/><text class="t-name" x="384.0" y="182" text-anchor="middle">Cubica y</text><text class="t-name" x="384.0" y="196" text-anchor="middle">congela</text><text class="t-sub" x="384.0" y="212" text-anchor="middle">el presupuesto</text><rect class="mask" x="480" y="252" width="128" height="72" rx="6"/><rect class="box" x="480" y="252" width="128" height="72" rx="6"/><text class="t-name" x="544.0" y="278" text-anchor="middle">Pide material</text><text class="t-name" x="544.0" y="292" text-anchor="middle">con su QR</text><text class="t-sub" x="544.0" y="308" text-anchor="middle">código de 120 s</text><rect class="mask" x="640" y="348" width="128" height="72" rx="6"/><rect class="box box-focal" x="640" y="348" width="128" height="72" rx="6"/><text class="t-name" x="704.0" y="374" text-anchor="middle">Despacha y</text><text class="t-name" x="704.0" y="388" text-anchor="middle">anota</text><text class="t-sub" x="704.0" y="404" text-anchor="middle">en el kardex</text><rect class="mask" x="800" y="156" width="128" height="72" rx="6"/><rect class="box" x="800" y="156" width="128" height="72" rx="6"/><text class="t-name" x="864.0" y="182" text-anchor="middle">Revisa la</text><text class="t-name" x="864.0" y="196" text-anchor="middle">desviación</text><text class="t-sub" x="864.0" y="212" text-anchor="middle">alerta sobre 10 %</text><line class="hair" x1="32" y1="468" x2="928" y2="468"/><text class="t-eyebrow" x="32" y="484">LEYENDA</text><rect class="box" x="108" y="476" width="16" height="10" rx="2"/><text class="t-sub" x="132" y="484">Paso</text><rect class="box box-focal" x="182.4" y="476" width="16" height="10" rx="2"/><text class="t-sub" x="206.4" y="484">Paso que mueve el stock</text><line class="ln" x1="363.2" y1="481" x2="387.2" y2="481"/><text class="t-sub" x="395.2" y="484">Siguiente paso</text><line class="ln ln-accent" x1="501.59999999999997" y1="481" x2="525.5999999999999" y2="481"/><text class="t-sub" x="533.5999999999999" y="484">Aviso temprano al jefe</text></svg></div><figcaption><b>Figura 1.</b> Cuatro roles, cinco pasos. El camino resaltado es el que le da valor al producto: cada despacho cambia la desviación que ve el jefe mientras la obra sigue abierta.</figcaption></figure>
+  <ul>
+    <li><strong>El stock nunca se guarda.</strong> Es la suma con signo de los movimientos del kardex (recepción, despacho, consumo). Así no hay un número que se pueda "des-sincronizar".</li>
+    <li><strong>Cada despacho bloquea la obra un instante</strong> (lock pesimista). Si dos bodegueros despachan lo último a la vez, uno recibe un 409 en vez de dejar el stock negativo.</li>
+    <li><strong>El QR del trabajador dura 120 segundos</strong> y lo emite el servidor. Una foto vieja de la pantalla ya no sirve.</li>
+    <li><strong>La desviación avisa sobre el 10 %</strong> respecto del presupuesto congelado (<code>ComparadorPresupuestoService</code>).</li>
+  </ul>
+
+  <h3 id="v-logica">2 · Lógica: las piezas del backend</h3>
+  <p>El código está organizado <strong>por dominio, no por capa</strong>: cada paquete trae su entidad, repositorio, servicio y controlador.
+  Todos dependen de <code>config</code> (seguridad, JWT, multitenant), por eso no lo dibujé: taparía el resto.</p>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 568" role="img" aria-labelledby="logica-title logica-desc" xmlns="http://www.w3.org/2000/svg"><title id="logica-title">Módulos del backend y quién depende de quién</title><desc id="logica-desc">Grafo de dependencias entre los módulos de dominio; todos usan config, importacion es una hoja compartida y obra depende de control, lo que cierra un ciclo.</desc><defs><marker id="logica-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="logica-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="logica-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><path class="ln" d="M704,92 L560,92" marker-end="url(#logica-m-muted)"/><path class="ln" d="M480,120 L480,184" marker-end="url(#logica-m-muted)"/><path class="ln" d="M176,120 L176,204 Q176,212 184,212 L400,212" marker-end="url(#logica-m-muted)"/><path class="ln" d="M480,240 L480,304" marker-end="url(#logica-m-muted)"/><path class="ln" d="M480,360 L480,424" marker-end="url(#logica-m-muted)"/><path class="ln" d="M560,212 L776,212 Q784,212 784,220 L784,424" marker-end="url(#logica-m-muted)"/><path class="ln" d="M560,332 L736,332 Q744,332 744,340 L744,424" marker-end="url(#logica-m-muted)"/><path class="ln ln-accent dash" d="M400,452 L48,452 Q40,452 40,444 L40,100 Q40,92 48,92 L96,92" marker-end="url(#logica-m-accent)"/><rect class="mask" x="607.0" y="72" width="50.0" height="12" rx="2"/><text class="t-arrow" x="632.0" y="81" text-anchor="middle">CONSULTA</text><rect class="mask" x="644.5" y="192.0" width="55.0" height="12" rx="2"/><text class="t-arrow" x="672.0" y="201.0" text-anchor="middle">LEE EXCEL</text><rect class="mask" x="624.5" y="312.0" width="55.0" height="12" rx="2"/><text class="t-arrow" x="652.0" y="321.0" text-anchor="middle">LEE EXCEL</text><rect class="mask" x="48.0" y="294" width="35.0" height="12" rx="2"/><text class="t-arrow" x="65.5" y="303" text-anchor="middle">CICLO</text><rect class="mask" x="96" y="64" width="160" height="56" rx="6"/><rect class="box" x="96" y="64" width="160" height="56" rx="6"/><text class="t-name" x="176.0" y="90" text-anchor="middle">control</text><text class="t-sub" x="176.0" y="104" text-anchor="middle">alertas</text><rect class="tag" x="216" y="70" width="32" height="12" rx="2"/><text class="t-tag" x="232" y="79" text-anchor="middle">1 in</text><rect class="mask" x="400" y="64" width="160" height="56" rx="6"/><rect class="box" x="400" y="64" width="160" height="56" rx="6"/><text class="t-name" x="480.0" y="90" text-anchor="middle">presupuesto</text><text class="t-sub" x="480.0" y="104" text-anchor="middle">congela y compara</text><rect class="tag" x="520" y="70" width="32" height="12" rx="2"/><text class="t-tag" x="536" y="79" text-anchor="middle">1 in</text><rect class="mask" x="704" y="64" width="160" height="56" rx="6"/><rect class="box" x="704" y="64" width="160" height="56" rx="6"/><text class="t-name" x="784.0" y="90" text-anchor="middle">metricas</text><text class="t-sub" x="784.0" y="104" text-anchor="middle">indicadores</text><rect class="tag" x="824" y="70" width="32" height="12" rx="2"/><text class="t-tag" x="840" y="79" text-anchor="middle">0 in</text><rect class="mask" x="400" y="184" width="160" height="56" rx="6"/><rect class="box" x="400" y="184" width="160" height="56" rx="6"/><text class="t-name" x="480.0" y="210" text-anchor="middle">inventario</text><text class="t-sub" x="480.0" y="224" text-anchor="middle">kardex y préstamos</text><rect class="tag" x="520" y="190" width="32" height="12" rx="2"/><text class="t-tag" x="536" y="199" text-anchor="middle">4 in</text><rect class="mask" x="400" y="304" width="160" height="56" rx="6"/><rect class="box" x="400" y="304" width="160" height="56" rx="6"/><text class="t-name" x="480.0" y="330" text-anchor="middle">cubicacion</text><text class="t-sub" x="480.0" y="344" text-anchor="middle">materiales y receta</text><rect class="tag" x="520" y="310" width="32" height="12" rx="2"/><text class="t-tag" x="536" y="319" text-anchor="middle">3 in</text><rect class="mask" x="400" y="424" width="160" height="56" rx="6"/><rect class="box" x="400" y="424" width="160" height="56" rx="6"/><text class="t-name" x="480.0" y="450" text-anchor="middle">obra</text><text class="t-sub" x="480.0" y="464" text-anchor="middle">obras y cuadrillas</text><rect class="tag" x="520" y="430" width="32" height="12" rx="2"/><text class="t-tag" x="536" y="439" text-anchor="middle">5 in</text><rect class="mask" x="704" y="424" width="160" height="56" rx="6"/><rect class="box box-store" x="704" y="424" width="160" height="56" rx="6"/><text class="t-name" x="784.0" y="450" text-anchor="middle">importacion</text><text class="t-sub" x="784.0" y="464" text-anchor="middle">lector de .xlsx</text><rect class="tag" x="824" y="430" width="32" height="12" rx="2"/><text class="t-tag" x="840" y="439" text-anchor="middle">2 in</text><line class="hair" x1="32" y1="516" x2="928" y2="516"/><text class="t-eyebrow" x="32" y="532">LEYENDA</text><rect class="box" x="108" y="524" width="16" height="10" rx="2"/><text class="t-sub" x="132" y="532">Módulo</text><rect class="box box-store" x="193.6" y="524" width="16" height="10" rx="2"/><text class="t-sub" x="217.6" y="532">Hoja: no depende de nadie</text><line class="ln" x1="385.6" y1="529" x2="409.6" y2="529"/><text class="t-sub" x="417.6" y="532">Depende de</text><line class="ln ln-accent dash" x1="501.6" y1="529" x2="525.6" y2="529"/><text class="t-sub" x="533.6" y="532">Ciclo real en el código</text></svg></div><figcaption><b>Figura 2.</b> Dependencias entre módulos según los <code>import</code> reales. Las flechas muestran la cadena principal; el número de cada caja cuenta cuántos módulos la importan directamente. <code>obra</code> es la pieza más usada (5).</figcaption></figure>
+  <div class="table-wrap"><table><thead><tr><th>Paquete</th><th>Qué hace</th><th>Entidades</th></tr></thead><tbody>
+  <tr><td><code>config</code></td><td>Acceso, JWT, roles, enrutador de bases, idempotencia, errores</td><td>Empresa, Usuario, RefreshToken</td></tr>
+  <tr><td><code>obra</code></td><td>Obras con ubicación, cuadrillas, trabajadores y credencial QR</td><td>Obra, Cuadrilla, Trabajador, CodigoCredencial</td></tr>
+  <tr><td><code>cubicacion</code></td><td>Catálogo de materiales, merma y motor de cubicación</td><td>Material, ParametroMerma, Partida, ItemCubicado</td></tr>
+  <tr><td><code>presupuesto</code></td><td>Borrador → aprobado → congelado, y comparación con lo real</td><td>Presupuesto, PresupuestoItem</td></tr>
+  <tr><td><code>inventario</code></td><td>Kardex, herramientas, préstamos, solicitudes y pedidos</td><td>KardexMovimiento, Herramienta, PrestamoHerramienta, Solicitud*, Pedido*</td></tr>
+  <tr><td><code>control</code></td><td>Alertas de stock, herramientas atrasadas y cambio de turno</td><td>Alerta</td></tr>
+  <tr><td><code>metricas</code> · <code>importacion</code> · <code>plataforma</code></td><td>Indicadores, lectura de Excel y alta de empresas</td><td>(sin entidades propias)</td></tr>
+  </tbody></table></div>
+  <div class="note warn"><p class="eyebrow">Hallazgo para el equipo</p>
+  <p>La especificación (§4.1) dice que <code>control</code> depende de los demás <em>"y nunca al revés"</em>. El código no lo cumple:
+  <code>ObraService</code> importa <code>AlertaRepository</code> (de <code>control</code>) y <code>PrestamoHerramientaRepository</code> (de
+  <code>inventario</code>), y esos dos paquetes importan <code>obra</code>. Es un ciclo. Funciona, pero cualquier cambio en uno obliga a mirar el otro.
+  La salida más barata es que <code>ObraService</code> consulte esos datos a través de una interfaz que viva en <code>obra</code>.</p></div>
+
+  <h3 id="v-procesos">3 · Procesos: qué pasa cuando alguien usa la app</h3>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Es como entrar a un edificio de oficinas. En el mesón (login) dices tu correo y la secretaria busca en una lista general en qué piso
+  trabajas. Te da un pase con tu piso anotado. Desde ahí, cada vez que tocas una puerta, el portero mira tu pase y solo te abre
+  <strong>la puerta de tu piso</strong>.</p></div>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 592" role="img" aria-labelledby="procesos-title procesos-desc" xmlns="http://www.w3.org/2000/svg"><title id="procesos-title">Del login a la base de la empresa</title><desc id="procesos-desc">Diagrama de secuencia: la app inicia sesión, la API averigua la empresa en el catálogo, entrega un token, y cada petición posterior se enruta a la base de esa empresa.</desc><defs><marker id="procesos-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="procesos-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="procesos-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><line class="life" x1="96" y1="80" x2="96" y2="520"/><line class="life" x1="304" y1="80" x2="304" y2="520"/><line class="life" x1="512" y1="80" x2="512" y2="520"/><line class="life" x1="712" y1="80" x2="712" y2="520"/><line class="life" x1="856" y1="80" x2="856" y2="520"/><line class="hair dash" x1="32" y1="268" x2="928" y2="268"/><path class="ln ln-link" d="M96,120 L304,120" marker-end="url(#procesos-m-link)"/><path class="ln" d="M304,160 L512,160" marker-end="url(#procesos-m-muted)"/><path class="ln dash" d="M512,200 L304,200" marker-end="url(#procesos-m-muted)"/><path class="ln dash" d="M304,240 L96,240" marker-end="url(#procesos-m-muted)"/><path class="ln ln-link" d="M96,300 L304,300" marker-end="url(#procesos-m-link)"/><path class="ln" d="M304,336 L336,336 Q344,336 344,344 L344,356 Q344,364 336,364 L304,364" marker-end="url(#procesos-m-muted)"/><path class="ln" d="M304,400 L712,400" marker-end="url(#procesos-m-muted)"/><path class="ln" d="M712,440 L856,440" marker-end="url(#procesos-m-muted)"/><path class="ln dash" d="M856,476 L304,476" marker-end="url(#procesos-m-muted)"/><path class="ln ln-accent" d="M304,508 L96,508" marker-end="url(#procesos-m-accent)"/><rect class="mask" x="12" y="262" width="60" height="12" rx="2"/><text class="t-eyebrow" x="16" y="271">DESPUÉS</text><rect class="mask" x="182.5" y="100" width="35.0" height="12" rx="2"/><text class="t-arrow" x="200.0" y="109" text-anchor="middle">LOGIN</text><rect class="mask" x="388.0" y="140" width="40.0" height="12" rx="2"/><text class="t-arrow" x="408.0" y="149" text-anchor="middle">CORREO</text><rect class="mask" x="380.5" y="180" width="55.0" height="12" rx="2"/><text class="t-arrow" x="408.0" y="189" text-anchor="middle">EMPRESAID</text><rect class="mask" x="172.5" y="220" width="55.0" height="12" rx="2"/><text class="t-arrow" x="200.0" y="229" text-anchor="middle">TOKEN JWT</text><rect class="mask" x="167.5" y="280" width="65.0" height="12" rx="2"/><text class="t-arrow" x="200.0" y="289" text-anchor="middle">GET + TOKEN</text><rect class="mask" x="352.0" y="344" width="60.0" height="12" rx="2"/><text class="t-arrow" x="382.0" y="353" text-anchor="middle">VALIDA JWT</text><rect class="mask" x="390.0" y="380" width="60.0" height="12" rx="2"/><text class="t-arrow" x="420" y="389" text-anchor="middle">EMPRESA 17</text><rect class="mask" x="746.5" y="420" width="75.0" height="12" rx="2"/><text class="t-arrow" x="784.0" y="429" text-anchor="middle">SU PROPIO ROL</text><rect class="mask" x="774.5" y="456" width="35.0" height="12" rx="2"/><text class="t-arrow" x="792" y="465" text-anchor="middle">FILAS</text><rect class="mask" x="180.0" y="488" width="40.0" height="12" rx="2"/><text class="t-arrow" x="200.0" y="497" text-anchor="middle">200 OK</text><rect class="mask" x="40" y="24" width="112" height="56" rx="6"/><rect class="box box-user" x="40" y="24" width="112" height="56" rx="6"/><text class="t-name" x="96.0" y="50" text-anchor="middle">App móvil</text><text class="t-sub" x="96.0" y="64" text-anchor="middle">Flutter</text><rect class="mask" x="248" y="24" width="112" height="56" rx="6"/><rect class="box" x="248" y="24" width="112" height="56" rx="6"/><text class="t-name" x="304.0" y="50" text-anchor="middle">API</text><text class="t-sub" x="304.0" y="64" text-anchor="middle">Spring Boot</text><rect class="mask" x="456" y="24" width="112" height="56" rx="6"/><rect class="box box-store" x="456" y="24" width="112" height="56" rx="6"/><text class="t-name" x="512.0" y="50" text-anchor="middle">BD catálogo</text><text class="t-sub" x="512.0" y="64" text-anchor="middle">índice de correo</text><rect class="mask" x="656" y="24" width="112" height="56" rx="6"/><rect class="box" x="656" y="24" width="112" height="56" rx="6"/><text class="t-name" x="712.0" y="50" text-anchor="middle">Router</text><text class="t-sub" x="712.0" y="64" text-anchor="middle">por empresa</text><rect class="mask" x="800" y="24" width="112" height="56" rx="6"/><rect class="box box-store" x="800" y="24" width="112" height="56" rx="6"/><text class="t-name" x="856.0" y="50" text-anchor="middle">BD empresa</text><text class="t-sub" x="856.0" y="64" text-anchor="middle">checkinobra_e17</text><line class="hair" x1="32" y1="540" x2="928" y2="540"/><text class="t-eyebrow" x="32" y="556">LEYENDA</text><line class="ln ln-link" x1="108" y1="553" x2="132" y2="553"/><text class="t-sub" x="140" y="556">Llamada HTTP</text><line class="ln" x1="235.2" y1="553" x2="259.2" y2="553"/><text class="t-sub" x="267.2" y="556">Llamada interna</text><line class="ln dash" x1="379.2" y1="553" x2="403.2" y2="553"/><text class="t-sub" x="411.2" y="556">Respuesta</text><line class="ln ln-accent" x1="489.6" y1="553" x2="513.6" y2="553"/><text class="t-sub" x="521.6" y="556">Respuesta final</text></svg></div><figcaption><b>Figura 3.</b> Arriba, el login. Abajo, una petición cualquiera: el token trae el <code>empresaId</code>, el router lo fija en el hilo y la consulta sale con el rol de Postgres de esa empresa.</figcaption></figure>
+  <ul>
+    <li><strong>Idempotencia.</strong> La app manda un <code>Idempotency-Key</code> por cada intención del usuario. Si el teléfono reintenta, el servidor devuelve la misma respuesta (o 409 si la primera sigue en curso, o 422 si la llave llega con otro cuerpo). Así un doble toque no despacha dos veces.</li>
+    <li><strong>Sesión en terreno.</strong> El token de 30 minutos se renueva solo con el refresh de 7 días. El bodeguero solo reingresa el PIN.</li>
+    <li><strong>Lo que no existe:</strong> la <strong>cola sin conexión</strong>. Sin señal, hoy no se puede registrar nada (riesgo R2). El diseño está en <code>docs/arquitectura/cola-offline-por-empresa.md</code>.</li>
+  </ul>
+
+  <h3 id="v-desarrollo">4 · Desarrollo: cómo está organizado el código</h3>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 472" role="img" aria-labelledby="desarrollo-title desarrollo-desc" xmlns="http://www.w3.org/2000/svg"><title id="desarrollo-title">Capas del sistema, de la pantalla a los datos</title><desc id="desarrollo-desc">Pila de cinco capas: app Android, API REST, servicios de dominio, acceso a datos con enrutador multitenant y bases PostgreSQL.</desc><defs><marker id="desarrollo-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="desarrollo-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="desarrollo-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><rect class="layer" x="80" y="56" width="800" height="64"/><rect class="layer" x="80" y="120" width="800" height="64"/><rect class="layer" x="80" y="184" width="800" height="64"/><rect class="layer layer-focal" x="80" y="248" width="800" height="64"/><rect class="layer" x="80" y="312" width="800" height="64"/><path class="ln" d="M40,360 L40,72" marker-end="url(#desarrollo-m-muted)"/><text class="t-tag-lg" x="96" y="91">L5</text><text class="t-layer" x="144" y="84">App Android</text><text class="t-sub" x="144" y="102">Flutter 3.47 · Riverpod · dio · secure storage</text><text class="t-sub" x="864" y="91" text-anchor="end">mobile/lib/features, core, shared_widgets</text><text class="t-tag-lg" x="96" y="155">L4</text><text class="t-layer" x="144" y="148">API REST</text><text class="t-sub" x="144" y="166">controladores + @PreAuthorize + JwtAuthFilter</text><text class="t-sub" x="864" y="155" text-anchor="end">backend/…/checkinobra/*/…Controller</text><text class="t-tag-lg" x="96" y="219">L3</text><text class="t-layer" x="144" y="212">Servicios de dominio</text><text class="t-sub" x="144" y="230">obra · cubicacion · presupuesto · inventario · control</text><text class="t-sub" x="864" y="219" text-anchor="end">9 paquetes por dominio</text><text class="t-tag-lg" x="96" y="283">L2</text><text class="t-layer" x="144" y="276">Acceso a datos y multitenant</text><text class="t-sub" x="144" y="294">Spring Data JPA · TenantRoutingDataSource</text><text class="t-sub" x="864" y="283" text-anchor="end">config/Tenant*, ResolutorPorCatalogo</text><text class="t-tag-lg" x="96" y="347">L1</text><text class="t-layer" x="144" y="340">Bases PostgreSQL 16</text><text class="t-sub" x="144" y="358">catálogo + una base por empresa · Flyway por base</text><text class="t-sub" x="864" y="347" text-anchor="end">db/migration, db/catalogo</text><text class="t-eyebrow" x="40" y="44" text-anchor="middle">USUARIO</text><text class="t-eyebrow" x="40" y="396" text-anchor="middle">DATOS</text><line class="hair" x1="32" y1="420" x2="928" y2="420"/><text class="t-eyebrow" x="32" y="436">LEYENDA</text><line class="ln" x1="108" y1="433" x2="132" y2="433"/><text class="t-sub" x="140" y="436">Dirección de la experiencia</text><rect class="box box-focal" x="319.2" y="428" width="16" height="10" rx="2"/><text class="t-sub" x="343.2" y="436">Capa que aísla a las empresas</text></svg></div><figcaption><b>Figura 4.</b> Cinco capas. La cuarta (acceso a datos y multitenant) es la que decide a qué base se conecta cada petición.</figcaption></figure>
+  <div class="table-wrap"><table><thead><tr><th>Carpeta</th><th>Qué hay</th></tr></thead><tbody>
+  <tr><td><code>backend/</code></td><td>API Spring Boot. Código en <code>src/main/java/cl/duocuc/checkinobra</code>, migraciones en <code>src/main/resources/db/migration</code> y <code>db/catalogo</code>.</td></tr>
+  <tr><td><code>mobile/</code></td><td>App Flutter: <code>lib/features</code> (una carpeta por pantalla-dominio), <code>core</code> (red, tema, almacenamiento), <code>shared_widgets</code>.</td></tr>
+  <tr><td><code>db/</code></td><td>Scripts que crean los roles de Postgres (<code>roles.sql</code>, <code>crear-roles.sh</code>) y una base de empresa a mano.</td></tr>
+  <tr><td><code>deploy/</code> y <code>docker-compose*.yml</code></td><td>Caddy y las dos composiciones: la normal y la que agrega TLS.</td></tr>
+  <tr><td><code>scripts/</code></td><td><code>levantar.sh</code> (arranca todo), <code>flujos_api.py</code> (recorrido por rol), respaldo y restauración por empresa.</td></tr>
+  <tr><td><code>docs/</code></td><td>Especificación, pendientes, auditoría, arquitectura multitenant, mockups y este informe.</td></tr>
+  </tbody></table></div>
+
+  <h3 id="v-fisica">5 · Física: dónde corre</h3>
+  <p>Hoy el sistema es una "caja" de Docker Compose: <strong>Caddy</strong> (si activas TLS), el <strong>backend</strong> y
+  <strong>PostgreSQL</strong>, con dos volúmenes. No hay servidor contratado: el informe del proyecto dice que el hosting quedó fuera del MVP 1.</p>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 448" role="img" aria-labelledby="fisica-hoy-title fisica-hoy-desc" xmlns="http://www.w3.org/2000/svg"><title id="fisica-hoy-title">Despliegue de hoy: Docker en un solo servidor</title><desc id="fisica-hoy-desc">Un teléfono llega por HTTPS a Caddy dentro de un host Docker, que reenvía al backend y este a PostgreSQL; los volúmenes guardan la base y los secretos.</desc><defs><marker id="fisica-hoy-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="fisica-hoy-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="fisica-hoy-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><rect class="zone" x="264" y="64" width="664" height="288" rx="8"/><rect class="mask" x="276" y="58" width="121" height="12" rx="2"/><text class="t-eyebrow" x="282" y="67">HOST DOCKER · compose</text><path class="ln ln-link" d="M200,160 L296,160" marker-end="url(#fisica-hoy-m-link)"/><path class="ln" d="M448,160 L520,160" marker-end="url(#fisica-hoy-m-muted)"/><path class="ln" d="M672,160 L744,160" marker-end="url(#fisica-hoy-m-muted)"/><path class="ln ln-accent" d="M596,208 L596,264" marker-end="url(#fisica-hoy-m-accent)"/><path class="ln" d="M820,208 L820,264" marker-end="url(#fisica-hoy-m-muted)"/><rect class="mask" x="220.5" y="140" width="55.0" height="12" rx="2"/><text class="t-arrow" x="248.0" y="149" text-anchor="middle">HTTPS:443</text><rect class="mask" x="456.5" y="140" width="55.0" height="12" rx="2"/><text class="t-arrow" x="484.0" y="149" text-anchor="middle">HTTP:8080</text><rect class="mask" x="683.0" y="140" width="50.0" height="12" rx="2"/><text class="t-arrow" x="708.0" y="149" text-anchor="middle">TCP:5432</text><rect class="mask" x="40" y="112" width="160" height="96" rx="6"/><rect class="box box-user" x="40" y="112" width="160" height="96" rx="6"/><text class="t-name" x="120.0" y="150" text-anchor="middle">Teléfono</text><text class="t-name" x="120.0" y="164" text-anchor="middle">Android</text><text class="t-sub" x="120.0" y="180" text-anchor="middle">app Flutter</text><rect class="mask" x="296" y="112" width="152" height="96" rx="6"/><rect class="box" x="296" y="112" width="152" height="96" rx="6"/><rect class="tag" x="304" y="118" width="64" height="12" rx="2"/><text class="t-tag" x="336" y="127" text-anchor="middle">CONTENEDOR</text><text class="t-name" x="372.0" y="164" text-anchor="middle">Caddy</text><rect class="mask" x="520" y="112" width="152" height="96" rx="6"/><rect class="box" x="520" y="112" width="152" height="96" rx="6"/><rect class="tag" x="528" y="118" width="64" height="12" rx="2"/><text class="t-tag" x="560" y="127" text-anchor="middle">CONTENEDOR</text><text class="t-name" x="596.0" y="164" text-anchor="middle">Backend</text><rect class="mask" x="744" y="112" width="152" height="96" rx="6"/><rect class="box box-store" x="744" y="112" width="152" height="96" rx="6"/><rect class="tag" x="752" y="118" width="64" height="12" rx="2"/><text class="t-tag" x="784" y="127" text-anchor="middle">CONTENEDOR</text><text class="t-name" x="820.0" y="164" text-anchor="middle">PostgreSQL</text><rect class="mask" x="520" y="264" width="152" height="56" rx="6"/><rect class="box box-focal" x="520" y="264" width="152" height="56" rx="6"/><text class="t-name" x="596.0" y="290" text-anchor="middle">Volumen secretos</text><text class="t-sub" x="596.0" y="304" text-anchor="middle">claves en archivos 600</text><rect class="mask" x="744" y="264" width="152" height="56" rx="6"/><rect class="box box-store" x="744" y="264" width="152" height="56" rx="6"/><text class="t-name" x="820.0" y="290" text-anchor="middle">Volumen pgdata</text><text class="t-sub" x="820.0" y="304" text-anchor="middle">datos de todas las BD</text><rect class="chip" x="304" y="176" width="136" height="24" rx="4"/><text class="t-chip" x="312" y="192">caddy</text><text class="t-sub" x="432" y="192" text-anchor="end">2</text><rect class="chip" x="528" y="176" width="136" height="24" rx="4"/><text class="t-chip" x="536" y="192">temurin-jre</text><text class="t-sub" x="656" y="192" text-anchor="end">24</text><rect class="chip" x="752" y="176" width="136" height="24" rx="4"/><text class="t-chip" x="760" y="192">postgres</text><text class="t-sub" x="880" y="192" text-anchor="end">16-alpine</text><line class="hair" x1="32" y1="396" x2="928" y2="396"/><text class="t-eyebrow" x="32" y="412">LEYENDA</text><rect class="box" x="108" y="404" width="16" height="10" rx="2"/><text class="t-sub" x="132" y="412">Servicio</text><rect class="box box-store" x="204.8" y="404" width="16" height="10" rx="2"/><text class="t-sub" x="228.8" y="412">Datos</text><rect class="box box-focal" x="284.8" y="404" width="16" height="10" rx="2"/><text class="t-sub" x="308.8" y="412">Hay que respaldarlo aparte</text><line class="ln ln-link" x1="482.4" y1="409" x2="506.4" y2="409"/><text class="t-sub" x="514.4" y="412">Cruza la frontera</text></svg></div><figcaption><b>Figura 5.</b> Despliegue actual. En desarrollo el backend se publica directo en el puerto 8081 y la base solo en <code>127.0.0.1:5433</code>. El volumen de secretos (resaltado) guarda las claves de cada empresa y <strong>los scripts de respaldo no lo incluyen</strong>.</figcaption></figure>
+  <div class="note proposal"><p class="eyebrow">Propuesta de despliegue</p>
+  <p>Para ponerlo en internet proponemos un VPS de Contabo con el mismo compose, Cloudflare delante y OpenBao guardando las claves.
+  Nada de esto existe en el repositorio todavía. Cómo llegaría un cambio hasta ese servidor está en la sección <a href="#cicd">GitHub Actions y cambios a producción</a>.</p></div>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 448" role="img" aria-labelledby="fisica-propuesta-title fisica-propuesta-desc" xmlns="http://www.w3.org/2000/svg"><title id="fisica-propuesta-title">Propuesta: Cloudflare delante de un VPS de Contabo</title><desc id="fisica-propuesta-desc">El teléfono entra por Cloudflare, que reenvía por HTTPS a Caddy en un VPS; el backend usa PostgreSQL y pide las claves a OpenBao dentro del mismo servidor.</desc><defs><marker id="fisica-propuesta-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="fisica-propuesta-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="fisica-propuesta-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><rect class="zone" x="168" y="96" width="160" height="128" rx="8"/><rect class="mask" x="180" y="90" width="38" height="12" rx="2"/><text class="t-eyebrow" x="186" y="99">BORDE</text><rect class="zone" x="352" y="64" width="584" height="312" rx="8"/><rect class="mask" x="364" y="58" width="158" height="12" rx="2"/><text class="t-eyebrow" x="370" y="67">VPS CONTABO · Linux + Docker</text><path class="ln ln-link" d="M136,160 L184,160" marker-end="url(#fisica-propuesta-m-link)"/><path class="ln ln-link" d="M312,160 L384,160" marker-end="url(#fisica-propuesta-m-link)"/><path class="ln" d="M504,160 L568,160" marker-end="url(#fisica-propuesta-m-muted)"/><path class="ln" d="M712,160 L776,160" marker-end="url(#fisica-propuesta-m-muted)"/><path class="ln ln-accent" d="M640,208 L640,264" marker-end="url(#fisica-propuesta-m-accent)"/><rect class="mask" x="142.5" y="140" width="35.0" height="12" rx="2"/><text class="t-arrow" x="160.0" y="149" text-anchor="middle">HTTPS</text><rect class="mask" x="320.5" y="140" width="55.0" height="12" rx="2"/><text class="t-arrow" x="348.0" y="149" text-anchor="middle">HTTPS:443</text><rect class="mask" x="508.5" y="140" width="55.0" height="12" rx="2"/><text class="t-arrow" x="536.0" y="149" text-anchor="middle">HTTP:8080</text><rect class="mask" x="719.0" y="140" width="50.0" height="12" rx="2"/><text class="t-arrow" x="744.0" y="149" text-anchor="middle">TCP:5432</text><rect class="mask" x="648.0" y="230" width="60.0" height="12" rx="2"/><text class="t-arrow" x="678.0" y="239" text-anchor="middle">HTTPS:8200</text><rect class="mask" x="24" y="128" width="112" height="64" rx="6"/><rect class="box box-user" x="24" y="128" width="112" height="64" rx="6"/><text class="t-name" x="80.0" y="150" text-anchor="middle">Teléfono</text><text class="t-name" x="80.0" y="164" text-anchor="middle">Android</text><text class="t-sub" x="80.0" y="180" text-anchor="middle">Flutter</text><rect class="mask" x="184" y="128" width="128" height="64" rx="6"/><rect class="box box-ext" x="184" y="128" width="128" height="64" rx="6"/><rect class="tag" x="192" y="134" width="26" height="12" rx="2"/><text class="t-tag" x="205" y="143" text-anchor="middle">CDN</text><text class="t-name" x="248.0" y="158" text-anchor="middle">Cloudflare</text><text class="t-sub" x="248.0" y="173" text-anchor="middle">DNS + proxy + WAF</text><rect class="mask" x="384" y="112" width="120" height="96" rx="6"/><rect class="box" x="384" y="112" width="120" height="96" rx="6"/><rect class="tag" x="392" y="118" width="64" height="12" rx="2"/><text class="t-tag" x="424" y="127" text-anchor="middle">CONTENEDOR</text><text class="t-name" x="444.0" y="164" text-anchor="middle">Caddy</text><rect class="mask" x="568" y="112" width="144" height="96" rx="6"/><rect class="box" x="568" y="112" width="144" height="96" rx="6"/><rect class="tag" x="576" y="118" width="64" height="12" rx="2"/><text class="t-tag" x="608" y="127" text-anchor="middle">CONTENEDOR</text><text class="t-name" x="640.0" y="164" text-anchor="middle">Backend</text><rect class="mask" x="776" y="112" width="136" height="96" rx="6"/><rect class="box box-store" x="776" y="112" width="136" height="96" rx="6"/><rect class="tag" x="784" y="118" width="64" height="12" rx="2"/><text class="t-tag" x="816" y="127" text-anchor="middle">CONTENEDOR</text><text class="t-name" x="844.0" y="164" text-anchor="middle">PostgreSQL</text><rect class="mask" x="568" y="264" width="144" height="80" rx="6"/><rect class="box box-focal" x="568" y="264" width="144" height="80" rx="6"/><rect class="tag" x="576" y="270" width="42" height="12" rx="2"/><text class="t-tag" x="597" y="279" text-anchor="middle">BÓVEDA</text><text class="t-name" x="640.0" y="302" text-anchor="middle">OpenBao</text><text class="t-sub" x="640.0" y="316" text-anchor="middle">claves y secretos</text><rect class="chip" x="392" y="176" width="104" height="24" rx="4"/><text class="t-chip" x="400" y="192">caddy</text><text class="t-sub" x="488" y="192" text-anchor="end">2</text><rect class="chip" x="576" y="176" width="128" height="24" rx="4"/><text class="t-chip" x="584" y="192">temurin-jre</text><text class="t-sub" x="696" y="192" text-anchor="end">24</text><rect class="chip" x="784" y="176" width="120" height="24" rx="4"/><text class="t-chip" x="792" y="192">postgres</text><text class="t-sub" x="896" y="192" text-anchor="end">16</text><line class="hair" x1="32" y1="396" x2="928" y2="396"/><text class="t-eyebrow" x="32" y="412">LEYENDA</text><rect class="box" x="108" y="404" width="16" height="10" rx="2"/><text class="t-sub" x="132" y="412">Servicio</text><rect class="box box-store" x="204.8" y="404" width="16" height="10" rx="2"/><text class="t-sub" x="228.8" y="412">Datos</text><rect class="box box-ext" x="284.8" y="404" width="16" height="10" rx="2"/><text class="t-sub" x="308.8" y="412">Servicio externo</text><rect class="box box-focal" x="426.4" y="404" width="16" height="10" rx="2"/><text class="t-sub" x="450.4" y="412">Pieza nueva</text><line class="ln ln-link" x1="540.0" y1="409" x2="564.0" y2="409"/><text class="t-sub" x="572.0" y="412">Cruza la frontera</text></svg></div><figcaption><b>Figura 6.</b> Arquitectura objetivo. Cloudflare recibe a los usuarios, el VPS corre los mismos contenedores y OpenBao es la única pieza nueva (resaltada).</figcaption></figure>
+</section>
+
+<section id="multitenant">
+  <h2>Multitenant: cómo conviven varias empresas</h2>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Un edificio con muchos departamentos. Cada empresa vive en <strong>su propio departamento</strong>, con su propia puerta y su propia llave.
+  Hay un conserje con una lista (el <strong>catálogo</strong>) que sabe qué departamento corresponde a cada persona. Aunque alguien se equivocara
+  y tocara otra puerta, su llave simplemente no gira.</p></div>
+  <p>"Multitenant" quiere decir que un mismo sistema atiende a varias empresas (los <em>tenants</em>) sin que se vean entre ellas.
+  Hay tres formas de lograrlo:</p>
+  <div class="table-wrap"><table><thead><tr><th>Modelo</th><th>Cómo es</th><th>Ventaja</th><th>Riesgo</th></tr></thead><tbody>
+  <tr><td>Una columna <code>tenant_id</code></td><td>Todas las empresas en las mismas tablas</td><td>Lo más simple</td><td>Un olvido en una consulta filtra datos de otra empresa</td></tr>
+  <tr><td>Un esquema por empresa</td><td>Mismas tablas, copias separadas dentro de una base</td><td>Separación intermedia</td><td>Una sola base de datos que cuidar, y migraciones por esquema</td></tr>
+  <tr class="pick"><td><strong>Una base por empresa</strong> (la nuestra)</td><td>Cada empresa tiene su base y su rol de Postgres</td><td>Aislamiento fuerte, respaldo y borrado por empresa</td><td>Más bases que migrar y más conexiones abiertas</td></tr>
+  </tbody></table></div>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 520" role="img" aria-labelledby="multitenant-title multitenant-desc" xmlns="http://www.w3.org/2000/svg"><title id="multitenant-title">Una base de datos por empresa</title><desc id="multitenant-desc">La app llega a la API con un token que lleva el id de empresa; el router consulta el catálogo y abre solo la base de esa empresa, y el operador de plataforma crea bases nuevas.</desc><defs><marker id="multitenant-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="multitenant-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="multitenant-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><rect class="zone" x="728" y="152" width="208" height="280" rx="8"/><rect class="mask" x="740" y="146" width="116" height="12" rx="2"/><text class="t-eyebrow" x="746" y="155">UNA BASE POR EMPRESA</text><path class="ln ln-link" d="M184,112 L320,112 Q328,112 328,120 L328,184" marker-end="url(#multitenant-m-link)"/><path class="ln ln-link" d="M184,224 L248,224" marker-end="url(#multitenant-m-link)"/><path class="ln" d="M408,224 L496,224" marker-end="url(#multitenant-m-muted)"/><path class="ln" d="M572,184 L572,108 Q572,100 580,100 L744,100" marker-end="url(#multitenant-m-muted)"/><path class="ln" d="M648,200 L744,200" marker-end="url(#multitenant-m-muted)"/><path class="ln" d="M648,244 L688,244 Q696,244 696,252 L696,288 Q696,296 704,296 L744,296" marker-end="url(#multitenant-m-muted)"/><path class="ln ln-accent dash" d="M328,264 L328,376 Q328,384 336,384 L744,384" marker-end="url(#multitenant-m-accent)"/><rect class="mask" x="243.5" y="92.0" width="25.0" height="12" rx="2"/><text class="t-arrow" x="256.0" y="101.0" text-anchor="middle">JWT</text><rect class="mask" x="201.0" y="204.0" width="30.0" height="12" rx="2"/><text class="t-arrow" x="216.0" y="213.0" text-anchor="middle">ALTA</text><rect class="mask" x="422.0" y="204" width="60.0" height="12" rx="2"/><text class="t-arrow" x="452.0" y="213" text-anchor="middle">EMPRESA 17</text><rect class="mask" x="628.0" y="80.0" width="60.0" height="12" rx="2"/><text class="t-arrow" x="658.0" y="89.0" text-anchor="middle">¿QUÉ BASE?</text><rect class="mask" x="508.5" y="364.0" width="55.0" height="12" rx="2"/><text class="t-arrow" x="536.0" y="373.0" text-anchor="middle">CREA BASE</text><rect class="mask" x="40" y="80" width="144" height="64" rx="6"/><rect class="box box-user" x="40" y="80" width="144" height="64" rx="6"/><text class="t-name" x="112.0" y="110" text-anchor="middle">App móvil</text><text class="t-sub" x="112.0" y="124" text-anchor="middle">Flutter</text><rect class="mask" x="40" y="192" width="144" height="64" rx="6"/><rect class="box box-user" x="40" y="192" width="144" height="64" rx="6"/><text class="t-name" x="112.0" y="221" text-anchor="middle">Operador de</text><text class="t-name" x="112.0" y="235" text-anchor="middle">plataforma</text><rect class="mask" x="248" y="184" width="160" height="80" rx="6"/><rect class="box" x="248" y="184" width="160" height="80" rx="6"/><rect class="tag" x="256" y="190" width="26" height="12" rx="2"/><text class="t-tag" x="269" y="199" text-anchor="middle">API</text><text class="t-name" x="328.0" y="222" text-anchor="middle">API REST</text><text class="t-sub" x="328.0" y="236" text-anchor="middle">JwtAuthFilter</text><rect class="mask" x="496" y="184" width="152" height="80" rx="6"/><rect class="box" x="496" y="184" width="152" height="80" rx="6"/><rect class="tag" x="504" y="190" width="42" height="12" rx="2"/><text class="t-tag" x="525" y="199" text-anchor="middle">ROUTER</text><text class="t-name" x="572.0" y="222" text-anchor="middle">Router de bases</text><text class="t-sub" x="572.0" y="236" text-anchor="middle">TenantContext</text><rect class="mask" x="744" y="64" width="176" height="72" rx="6"/><rect class="box box-store" x="744" y="64" width="176" height="72" rx="6"/><text class="t-name" x="832.0" y="98" text-anchor="middle">Catálogo</text><text class="t-sub" x="832.0" y="112" text-anchor="middle">empresas · planes · índice</text><rect class="mask" x="744" y="168" width="176" height="64" rx="6"/><rect class="box box-store" x="744" y="168" width="176" height="64" rx="6"/><text class="t-name" x="832.0" y="198" text-anchor="middle">BD empresa A</text><text class="t-sub" x="832.0" y="212" text-anchor="middle">checkinobra_e&lt;RUT&gt;</text><rect class="mask" x="744" y="264" width="176" height="64" rx="6"/><rect class="box box-store" x="744" y="264" width="176" height="64" rx="6"/><text class="t-name" x="832.0" y="294" text-anchor="middle">BD empresa B</text><text class="t-sub" x="832.0" y="308" text-anchor="middle">checkinobra_e&lt;RUT&gt;</text><rect class="mask" x="744" y="352" width="176" height="64" rx="6"/><rect class="box box-focal" x="744" y="352" width="176" height="64" rx="6"/><text class="t-name" x="832.0" y="382" text-anchor="middle">BD empresa nueva</text><text class="t-sub" x="832.0" y="396" text-anchor="middle">creada por el alta</text><line class="hair" x1="32" y1="468" x2="928" y2="468"/><text class="t-eyebrow" x="32" y="484">LEYENDA</text><rect class="box box-user" x="108" y="476" width="16" height="10" rx="2"/><text class="t-sub" x="132" y="484">Persona o app</text><rect class="box" x="232.8" y="476" width="16" height="10" rx="2"/><text class="t-sub" x="256.8" y="484">Servicio</text><rect class="box box-store" x="329.6" y="476" width="16" height="10" rx="2"/><text class="t-sub" x="353.6" y="484">Base de datos</text><rect class="box box-focal" x="454.40000000000003" y="476" width="16" height="10" rx="2"/><text class="t-sub" x="478.40000000000003" y="484">Empresa nueva</text><line class="ln ln-accent dash" x1="579.2" y1="481" x2="603.2" y2="481"/><text class="t-sub" x="611.2" y="484">Alta de empresa</text></svg></div><figcaption><b>Figura 7.</b> El router consulta el catálogo para saber qué base abrir y mantiene un pool de conexiones por empresa. Cada base tiene su rol, que solo puede entrar a ella.</figcaption></figure>
+  <h3>Las cuatro capas que protegen los datos</h3>
+  <ol class="steps">
+    <li><strong>El token.</strong> <code>JwtAuthFilter</code> valida firma, emisor y audiencia, y lee el <code>empresaId</code>. Un token de plataforma no sirve en rutas de empresa, y al revés.</li>
+    <li><strong>El router sin base por defecto.</strong> <code>TenantRoutingDataSource</code> pregunta a <code>ResolutorPorCatalogo</code> qué base usar. Si no hay empresa en el contexto, falla con <code>SinEmpresaEnContextoException</code> en vez de adivinar.</li>
+    <li><strong>El contexto obligatorio.</strong> <code>TenantContext</code> vive en el hilo y se limpia en un <code>finally</code>. Cada entidad implementa <code>PerteneceAEmpresa</code> y <code>AccesoEmpresa.esPropio</code> filtra: un recurso ajeno devuelve el mismo 404 que uno que no existe, así nadie puede "adivinar ids".</li>
+    <li><strong>El usuario de la base.</strong> Cada empresa se conecta con su propio rol (<code>app_e&lt;RUT&gt;</code>), que solo tiene permisos de datos y solo puede conectarse a su base. Aunque fallaran las tres capas anteriores, Postgres lo rechaza.</li>
+  </ol>
+  <p>Y una prueba cuida todo esto: <code>AislamientoEntreEmpresasTest</code> falla si alguien agrega una entidad sin implementar la interfaz, o un endpoint que reciba un <code>empresaId</code> desde afuera.</p>
+
+  <h3 id="alta">Qué pasa cuando llega una empresa cliente nueva</h3>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Es abrir un departamento nuevo en el edificio: se anota a la empresa en la lista, se le fabrica una llave, se construye el departamento
+  igual a los demás, se amuebla con lo básico y se le entrega la llave a su administrador. Si algo se rompe a la mitad, se desarma lo que ya se hizo.</p></div>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 812" role="img" aria-labelledby="alta-empresa-title alta-empresa-desc" xmlns="http://www.w3.org/2000/svg"><title id="alta-empresa-title">Alta de una empresa nueva, paso a paso</title><desc id="alta-empresa-desc">Carriles de operador, API, secretos y PostgreSQL que muestran siete pasos para crear la base, el rol, la clave y el administrador de una empresa cliente nueva.</desc><defs><marker id="alta-empresa-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="alta-empresa-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="alta-empresa-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><line class="hair" x1="16" y1="24" x2="16" y2="744"/><line class="hair" x1="248" y1="24" x2="248" y2="744"/><line class="hair" x1="480" y1="24" x2="480" y2="744"/><line class="hair" x1="712" y1="24" x2="712" y2="744"/><line class="hair" x1="944" y1="24" x2="944" y2="744"/><path class="ln" d="M132,144 L132,150 Q132,156 138,156 L358,156 Q364,156 364,162 L364,168" marker-end="url(#alta-empresa-m-muted)"/><path class="ln" d="M364,240 L364,246 Q364,252 370,252 L590,252 Q596,252 596,258 L596,264" marker-end="url(#alta-empresa-m-muted)"/><path class="ln" d="M596,336 L596,342 Q596,348 602,348 L822,348 Q828,348 828,354 L828,360" marker-end="url(#alta-empresa-m-muted)"/><path class="ln" d="M828,432 L828,456" marker-end="url(#alta-empresa-m-muted)"/><path class="ln" d="M828,528 L828,534 Q828,540 822,540 L370,540 Q364,540 364,546 L364,552" marker-end="url(#alta-empresa-m-muted)"/><path class="ln" d="M364,624 L364,630 Q364,636 358,636 L138,636 Q132,636 132,642 L132,648" marker-end="url(#alta-empresa-m-muted)"/><rect class="mask" x="44.0" y="72" width="176" height="72" rx="6"/><rect class="box" x="44.0" y="72" width="176" height="72" rx="6"/><text class="t-name" x="132.0" y="106" text-anchor="middle">Envía el alta</text><text class="t-sub" x="132.0" y="120" text-anchor="middle">RUT, nombre, admin</text><rect class="mask" x="276.0" y="168" width="176" height="72" rx="6"/><rect class="box" x="276.0" y="168" width="176" height="72" rx="6"/><text class="t-name" x="364.0" y="194" text-anchor="middle">Valida el RUT</text><text class="t-name" x="364.0" y="208" text-anchor="middle">y lo registra</text><text class="t-sub" x="364.0" y="224" text-anchor="middle">catálogo</text><rect class="mask" x="508.0" y="264" width="176" height="72" rx="6"/><rect class="box box-focal" x="508.0" y="264" width="176" height="72" rx="6"/><text class="t-name" x="596.0" y="290" text-anchor="middle">Guarda la clave</text><text class="t-name" x="596.0" y="304" text-anchor="middle">al azar</text><text class="t-sub" x="596.0" y="320" text-anchor="middle">hoy archivo</text><rect class="mask" x="740.0" y="360" width="176" height="72" rx="6"/><rect class="box" x="740.0" y="360" width="176" height="72" rx="6"/><text class="t-name" x="828.0" y="386" text-anchor="middle">Crea el rol y la base</text><text class="t-name" x="828.0" y="400" text-anchor="middle">e&lt;RUT&gt;</text><text class="t-sub" x="828.0" y="416" text-anchor="middle">como aprovisionador</text><rect class="mask" x="740.0" y="456" width="176" height="72" rx="6"/><rect class="box" x="740.0" y="456" width="176" height="72" rx="6"/><text class="t-name" x="828.0" y="482" text-anchor="middle">Migra y siembra</text><text class="t-name" x="828.0" y="496" text-anchor="middle">la base nueva</text><text class="t-sub" x="828.0" y="512" text-anchor="middle">Flyway + empresa</text><rect class="mask" x="276.0" y="552" width="176" height="72" rx="6"/><rect class="box" x="276.0" y="552" width="176" height="72" rx="6"/><text class="t-name" x="364.0" y="578" text-anchor="middle">Activa la base</text><text class="t-name" x="364.0" y="592" text-anchor="middle">y crea el ADMIN</text><text class="t-sub" x="364.0" y="608" text-anchor="middle">clave temporal</text><rect class="mask" x="44.0" y="648" width="176" height="72" rx="6"/><rect class="box" x="44.0" y="648" width="176" height="72" rx="6"/><text class="t-name" x="132.0" y="674" text-anchor="middle">Recibe la clave</text><text class="t-name" x="132.0" y="688" text-anchor="middle">temporal</text><text class="t-sub" x="132.0" y="704" text-anchor="middle">se muestra 1 vez</text><text class="t-eyebrow" x="132.0" y="44" text-anchor="middle">OPERADOR</text><text class="t-eyebrow" x="364.0" y="44" text-anchor="middle">API</text><text class="t-eyebrow" x="596.0" y="44" text-anchor="middle">SECRETOS</text><text class="t-eyebrow" x="828.0" y="44" text-anchor="middle">POSTGRESQL</text><line class="hair" x1="32" y1="760" x2="928" y2="760"/><text class="t-eyebrow" x="32" y="776">LEYENDA</text><rect class="box" x="108" y="768" width="16" height="10" rx="2"/><text class="t-sub" x="132" y="776">Paso</text><rect class="box box-focal" x="182.4" y="768" width="16" height="10" rx="2"/><text class="t-sub" x="206.4" y="776">Aquí entra OpenBao en la propuesta</text><line class="ln" x1="424.79999999999995" y1="773" x2="448.79999999999995" y2="773"/><text class="t-sub" x="456.79999999999995" y="776">Siguiente paso</text></svg></div><figcaption><b>Figura 8.</b> Alta de una empresa. El operador hace una sola llamada y el servicio hace el resto. Resaltado: el paso donde, con la propuesta, la clave se guardaría en OpenBao en vez de en un archivo.</figcaption></figure>
+  <p>El operador llama a <code>POST /api/plataforma/empresas</code> con <code>{rut, nombre, adminEmail, adminClave?, copiarCatalogoBase?}</code>.
+  <code>AltaDeEmpresaService.dar()</code> ejecuta estos nueve pasos y, si uno falla, deshace los anteriores:</p>
+  <ol class="steps">
+    <li>Valida el RUT y comprueba que no exista.</li>
+    <li>Registra la empresa en el catálogo.</li>
+    <li>Reserva el correo del administrador en el índice de login.</li>
+    <li>Genera una clave al azar de 32 caracteres y la guarda con <code>AlmacenDeSecretos</code> (hoy, un archivo con permiso 600 en el volumen <code>secretos</code>).</li>
+    <li>Crea el rol y la base <code>checkinobra_e&lt;RUT&gt;</code> con el usuario <code>checkinobra_aprovisionador</code> y entrega los permisos.</li>
+    <li>Corre Flyway sobre la base nueva (el esquema queda igual al de todas).</li>
+    <li>Siembra la fila de la empresa con el mismo id que tiene en el catálogo, y opcionalmente copia el catálogo base de materiales.</li>
+    <li>Agrega el pool de conexiones al router, sin reiniciar la aplicación.</li>
+    <li>Crea el usuario ADMIN. Debe cambiar la clave en su primer ingreso; si el sistema la generó, se muestra <strong>una sola vez</strong> como <code>claveTemporal</code>.</li>
+  </ol>
+  <h4>Después del alta</h4>
+  <ul>
+    <li><strong>Suspender o reactivar:</strong> <code>PUT /api/plataforma/empresas/{id}/estado</code>. Una empresa suspendida recibe 403 <code>EMPRESA_SUSPENDIDA</code>.</li>
+    <li><strong>Alta a medias:</strong> <code>GET /api/plataforma/altas-incompletas</code> las lista; el operador puede reanudar o deshacer. El arranque también las avisa en el log. Una base que ya tiene ADMIN nunca se borra desde ahí.</li>
+    <li><strong>Respaldo por empresa:</strong> <code>scripts/respaldar-empresa.sh</code> y <code>scripts/restaurar-empresa.sh</code> usan <code>pg_dump</code> sobre una sola base.</li>
+  </ul>
+  <div class="note warn"><p class="eyebrow">Límites que hay que conocer</p>
+  <p>Borrar una empresa es un procedimiento manual. El plan de cada empresa existe en el catálogo pero todavía no limita nada. La suspensión vale en la
+  instancia que la recibe (hoy hay una). El volumen de secretos hay que respaldarlo junto con las bases. Y la <strong>cola sin conexión por empresa</strong> (MT10) quedó fuera de esta entrega.</p></div>
+</section>
+
+<section id="despliegue">
+  <h2>Propuesta de despliegue y costos mensuales</h2>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Para que el sistema funcione fuera de nuestros computadores hay que "arrendar un departamento en internet" (el <strong>VPS</strong>)
+  y ponerle un <strong>guardia en la entrada</strong> (Cloudflare). Los dos tienen precio mensual. La caja fuerte (OpenBao) es gratis, pero vive dentro del mismo VPS y le pide un poco de memoria.</p></div>
+  <div class="note proposal"><p class="eyebrow">Propuesta, no existe aún</p>
+  <p>El repositorio no menciona Contabo, Cloudflare ni OpenBao. Esta sección es un plan para decidir, con precios leídos de las páginas
+  oficiales el <strong>30 de noviembre de 2026</strong>.</p></div>
+
+  <h3>Contabo: servidor virtual (VPS)</h3>
+  <div class="table-wrap"><table><thead><tr><th>Plan</th><th>Recursos</th><th>Disco</th><th class="num">Mensual, precio lista</th><th class="num">Mensual, contrato de 24 meses</th></tr></thead><tbody>
+  <tr><td><strong>Cloud VPS 4</strong></td><td>4 vCPU · 8 GB</td><td>100 GB SSD</td><td class="num">€ 5,50<br><small>US$ 6,02 · CLP 6.243</small></td><td class="num">€ 4,40<br><small>US$ 4,81 · CLP 4.995</small></td></tr><tr class="pick"><td><strong>Cloud VPS 6</strong> <span class="pill plan">recomendado</span></td><td>6 vCPU · 12 GB</td><td>200 GB SSD o 100 GB NVMe</td><td class="num">€ 7,50<br><small>US$ 8,20 · CLP 8.514</small></td><td class="num">€ 6,00<br><small>US$ 6,56 · CLP 6.811</small></td></tr><tr><td><strong>Cloud VPS 8</strong></td><td>8 vCPU · 24 GB</td><td>300 GB SSD o 150 GB NVMe</td><td class="num">€ 14,00<br><small>US$ 15,31 · CLP 15.892</small></td><td class="num">€ 11,20<br><small>US$ 12,25 · CLP 12.714</small></td></tr>
+  </tbody></table></div>
+  <p>Tipo de cambio usado: 1 USD = 1,037.87 CLP y 1 EUR = 1,135.14 CLP (open.er-api.com, 30-nov-2026, valores medios de mercado, no de banco).</p>
+  <div class="note warn"><p class="eyebrow">Verificar antes de contratar</p>
+  <p>Contabo muestra los precios en euros y la página que leí no dejaba ver todo el texto de las tarjetas de plan: las cifras del plan
+  Cloud VPS 4 se leyeron completas y las de los planes 6 y 8 salen de una lectura parcial. Tampoco se ve el precio por 1 o 12 meses, ni
+  el cargo de instalación de los contratos mensuales. La página indica que los precios incluyen los impuestos aplicables. Confirmar en el
+  flujo de compra antes de decidir.</p></div>
+
+  <h3>Cloudflare: la entrada</h3>
+  <div class="table-wrap"><table><thead><tr><th>Plan</th><th class="num">Precio</th><th>Incluye (según su página)</th></tr></thead><tbody>
+  <tr class="pick"><td><strong>Free</strong> <span class="pill plan">recomendado</span></td><td class="num">US$ 0<br><small>CLP 0</small></td><td>DNS, CDN, protección DDoS sin medir, WAF con el conjunto de reglas gratuito, certificado SSL universal. Soporte por foro y documentación.</td></tr>
+  <tr><td><strong>Pro</strong></td><td class="num">US$ 20 al mes con pago anual<br><small>CLP 20.757</small><br>US$ 25 con pago mensual<br><small>CLP 25.947</small></td><td>Lo anterior más soporte por tickets y más cuota de reglas (225 contra 70).</td></tr>
+  </tbody></table></div>
+  <p><strong>Cloudflare Tunnel</strong> está disponible en todos los planes según su documentación. Permitiría cerrar los puertos 80 y 443 del VPS y que
+  Cloudflare entre por una conexión que sale desde el servidor. No confirmé su precio en esas páginas; conviene revisarlo antes de apoyarse en él.</p>
+
+  <h3>Total mensual</h3>
+  <div class="bars" role="img" aria-label="Comparación de costo mensual en pesos chilenos entre las combinaciones de plan"><div class="bar-row"><span>VPS 4 · contrato 24 m</span><span class="track"><span class="fill" style="width:13.6%"></span></span><span class="val">CLP 4.995</span></div><div class="bar-row"><span>VPS 4 · precio lista</span><span class="track"><span class="fill" style="width:17.0%"></span></span><span class="val">CLP 6.243</span></div><div class="bar-row"><span>VPS 6 · contrato 24 m</span><span class="track"><span class="fill" style="width:18.6%"></span></span><span class="val">CLP 6.811</span></div><div class="bar-row"><span>VPS 6 · precio lista</span><span class="track"><span class="fill pick" style="width:23.2%"></span></span><span class="val">CLP 8.514</span></div><div class="bar-row"><span>VPS 6 + Cloudflare Pro</span><span class="track"><span class="fill" style="width:79.9%"></span></span><span class="val">CLP 29.271</span></div><div class="bar-row"><span>VPS 8 + Cloudflare Pro</span><span class="track"><span class="fill" style="width:100.0%"></span></span><span class="val">CLP 36.649</span></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Combinación</th><th class="num">Euros</th><th class="num">Dólares</th><th class="num">Pesos chilenos</th></tr></thead><tbody>
+  <tr class="pick"><td><strong>VPS 6 + Cloudflare Free + OpenBao</strong> (precio lista)</td><td class="num">€ 7,50</td><td class="num">US$ 8,20</td><td class="num">CLP 8.514</td></tr>
+  <tr><td>Lo mismo con contrato de 24 meses</td><td class="num">€ 6,00</td><td class="num">US$ 6,56</td><td class="num">CLP 6.811</td></tr>
+  <tr><td>VPS 6 + Cloudflare Pro (pago anual)</td><td class="num">€ 7,50 + US$ 20</td><td class="num">US$ 28,20</td><td class="num">CLP 29.271</td></tr>
+  </tbody></table></div>
+  <p>No incluye el dominio (su precio depende de la extensión) ni el tiempo de quien administra el servidor.</p>
+
+  <h3>Por qué recomiendo el VPS 6</h3>
+  <ul>
+    <li>En el mismo servidor conviven la JVM del backend, PostgreSQL con un pool de conexiones <strong>por empresa</strong>, Caddy y OpenBao. Cada empresa nueva suma conexiones y memoria.</li>
+    <li>8 GB (VPS 4) alcanza para un piloto con pocas empresas. 12 GB (VPS 6) deja margen para crecer sin migrar de servidor a los pocos meses.</li>
+    <li><strong>Es una estimación, no una medición.</strong> No tenemos pruebas de carga todavía. Antes de decidir, conviene medir el backend con 5 y 10 empresas simuladas.</li>
+    <li>Latencia: desde Chile conviene elegir un datacenter lo más cercano posible entre los que ofrezca Contabo al contratar.</li>
+  </ul>
+  <h4>Qué habría que cambiar en el repositorio para adoptarlo</h4>
+  <ol class="steps">
+    <li>Un <code>compose</code> de producción con Caddy, backend, Postgres y OpenBao, y un volumen de respaldo fuera del servidor.</li>
+    <li>Apuntar el dominio a Cloudflare y usar el modo SSL <em>Full (strict)</em> hacia Caddy.</li>
+    <li>Definir <code>vars.API_BASE_URL</code> para el APK de producción y activar la fijación de certificado opcional de la app.</li>
+    <li>Respaldos programados por empresa que se copien fuera del VPS, con una restauración probada.</li>
+  </ol>
+</section>
+
+<section id="cicd">
+  <h2>Despliegue continuo: GitHub Actions y cómo llega un cambio a producción</h2>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Antes de despegar, un piloto repasa una <strong>lista de verificación</strong>: frenos, combustible, radio. <strong>GitHub Actions</strong> es un
+  copiloto robot que hace esa lista por nosotros cada vez que alguien propone un cambio. Cada lista se llama <strong>workflow</strong> y es un archivo de texto
+  dentro del repositorio. Si el robot encuentra algo roto, el cambio no pasa. <strong>Desplegar</strong> es el último paso: llevar la versión aprobada
+  al servidor donde la usa la gente de verdad.</p></div>
+
+  <h3>Vocabulario de GitHub Actions</h3>
+  <div class="table-wrap"><table><thead><tr><th>Palabra</th><th>Qué es</th><th>Dónde se ve en nuestro repo</th></tr></thead><tbody>
+  <tr><td><strong>Workflow</strong></td><td>Una lista de tareas automáticas, escrita en YAML.</td><td>Archivos en <code>.github/workflows/</code>: <code>ci.yml</code>, <code>codeql.yml</code>, <code>dependencias.yml</code>, <code>release-apk.yml</code></td></tr>
+  <tr><td><strong>Evento</strong> (<code>on:</code>)</td><td>Lo que despierta al workflow.</td><td><code>push</code> y <code>pull_request</code> sobre <code>main</code> y <code>develop</code>; <code>schedule</code> (cada lunes); <code>workflow_dispatch</code> (un botón manual)</td></tr>
+  <tr><td><strong>Job</strong></td><td>Un grupo de pasos que corre en una máquina. Varios jobs corren en paralelo.</td><td>En <code>ci.yml</code>: <code>backend</code> y <code>mobile</code></td></tr>
+  <tr><td><strong>Step</strong></td><td>Un paso: un comando (<code>run:</code>) o una acción lista (<code>uses:</code>).</td><td><code>./mvnw -B verify</code>, <code>flutter test</code></td></tr>
+  <tr><td><strong>Runner</strong></td><td>La máquina virtual temporal donde corre el job. Se crea limpia y se destruye al terminar.</td><td><code>runs-on: ubuntu-latest</code></td></tr>
+  <tr><td><strong>Action</strong></td><td>Un paso empaquetado por otros, que se reutiliza.</td><td><code>actions/checkout</code>, <code>actions/setup-java</code>, <code>subosito/flutter-action</code></td></tr>
+  <tr><td><strong>Secret / Variable</strong></td><td>Valores guardados en GitHub, fuera del código. Los secretos se enmascaran en los logs.</td><td><code>ANDROID_KEYSTORE_BASE64</code> (secreto), <code>API_BASE_URL</code> y <code>GHAS</code> (variables)</td></tr>
+  <tr><td><strong>Artifact</strong></td><td>Un archivo que el workflow guarda al terminar.</td><td>Reportes de pruebas del backend y el APK firmado</td></tr>
+  <tr><td><strong>Environment</strong></td><td>Un destino con reglas propias, por ejemplo "production", que puede exigir que una persona apruebe.</td><td>No hay ninguno configurado en el repo (<span class="pill plan">propuesta</span>)</td></tr>
+  <tr><td><strong>Status check</strong></td><td>El semáforo verde o rojo que un workflow le pone a un PR. La protección de ramas puede exigirlo para dejar mezclar.</td><td>Los jobs <code>Backend (Spring Boot + Maven)</code> y <code>Mobile (Flutter)</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Cómo se lee un workflow</h3>
+  <p>Este es un extracto simplificado de <code>.github/workflows/ci.yml</code>. Se lee de arriba hacia abajo:</p>
+<pre><code>name: CI
+on:                                  # cuándo corre
+  push:         {branches: [main, develop]}
+  pull_request: {branches: [main, develop]}
+permissions:
+  contents: read                     # permiso mínimo: solo leer el repo
+concurrency:                         # un push nuevo cancela la corrida vieja
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:                           # job 1
+    runs-on: ubuntu-latest
+    services:
+      db: {image: "postgres:16-alpine@sha256:…"}   # una base real para las pruebas
+    steps:
+      - uses: actions/checkout@&lt;sha fijado&gt;       # baja el código
+      - uses: actions/setup-java@&lt;sha fijado&gt;     # instala JDK 21
+      - run: ./db/crear-roles.sh                   # crea los roles de la base
+      - run: ./mvnw -B verify                      # compila y corre las pruebas
+  mobile:                            # job 2, corre en paralelo
+    steps: [checkout, Flutter 3.47.1, dart format, flutter analyze, flutter test, build apk --debug]</code></pre>
+
+  <h3>Los workflows que existen hoy</h3>
+  <div class="table-wrap"><table><thead><tr><th>Archivo</th><th>Cuándo corre</th><th>Qué hace</th><th>Detalles que importan</th></tr></thead><tbody>
+  <tr><td><code>ci.yml</code></td><td>Push y PR a <code>main</code> y <code>develop</code></td><td>Backend: roles de base, <code>./mvnw -B verify</code> contra Postgres 16, prueba de respaldo, sube los reportes. App: formato, analyze, test y APK de depuración.</td><td>Las contraseñas de la base se generan en cada corrida y se enmascaran. Si falla algo, el PR queda en rojo.</td></tr>
+  <tr><td><code>codeql.yml</code></td><td>Push y PR a <code>main</code>/<code>develop</code>, y cada lunes a las 04:23 UTC</td><td>Análisis estático de seguridad del código Java.</td><td>Solo corre si la variable del repo <code>GHAS=true</code>. Si no, aparece omitido y <strong>no protege</strong>.</td></tr>
+  <tr><td><code>dependencias.yml</code></td><td>PR a <code>main</code>/<code>develop</code></td><td>Bloquea dependencias con vulnerabilidades de severidad alta.</td><td>También depende de <code>GHAS=true</code>.</td></tr>
+  <tr><td><code>release-apk.yml</code></td><td><strong>Solo a mano</strong> (<code>workflow_dispatch</code>)</td><td>Construye el APK firmado y ofuscado y guarda también los símbolos de depuración.</td><td>Usa el keystore (secreto) y <code>vars.API_BASE_URL</code>. Es manual a propósito: ese APK se instala en los teléfonos de las obras.</td></tr>
+  <tr><td><code>dependabot.yml</code></td><td>Cada semana</td><td>No es un workflow: abre PR con actualizaciones de Maven, pub, Actions, Docker y compose.</td><td>Los PR salen contra <code>develop</code>, agrupados para no abrir uno por dependencia.</td></tr>
+  </tbody></table></div>
+  <ul>
+    <li><strong>Buenas prácticas que ya tenemos:</strong> permisos mínimos (<code>contents: read</code>), acciones y imágenes fijadas por hash (<code>@sha256…</code>) para que nadie les cambie el contenido por debajo, y un solo workflow en curso por rama.</li>
+    <li><strong>Lo que no existe:</strong> un workflow de <strong>despliegue</strong>. No hay registro de imágenes ni un trabajo que toque el servidor. Hoy desplegar es entrar al servidor y correr <code>docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build</code>, como describe el README.</li>
+  </ul>
+
+  <h3 id="cambios-produccion">Cómo debe llegar un cambio a producción</h3>
+  <div class="note proposal"><p class="eyebrow">Regla de oro</p>
+  <p><strong>Nadie edita el servidor de producción a mano.</strong> Todo cambio de código o de configuración nace en Git, pasa por un PR con el CI en verde y llega al servidor
+  desde un workflow. Lo que se hace directo en el servidor se pierde en el próximo despliegue y nadie sabe que existió.</p></div>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 848" role="img" aria-labelledby="pipeline-title pipeline-desc" xmlns="http://www.w3.org/2000/svg"><title id="pipeline-title">Camino de un cambio hasta producción</title><desc id="pipeline-desc">Carriles de desarrollador, GitHub Actions y servidor que muestran ocho pasos: PR, CI, revisión, entrega a main, imagen, aprobación humana, actualización del servidor y comprobación de salud.</desc><defs><marker id="pipeline-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="pipeline-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="pipeline-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><line class="hair" x1="24" y1="24" x2="24" y2="776"/><line class="hair" x1="328" y1="24" x2="328" y2="776"/><line class="hair" x1="632" y1="24" x2="632" y2="776"/><line class="hair" x1="936" y1="24" x2="936" y2="776"/><path class="ln" d="M176,136 L176,142 Q176,148 182,148 L474,148 Q480,148 480,154 L480,160" marker-end="url(#pipeline-m-muted)"/><path class="ln" d="M480,224 L480,230 Q480,236 474,236 L182,236 Q176,236 176,242 L176,248" marker-end="url(#pipeline-m-muted)"/><path class="ln" d="M176,312 L176,336" marker-end="url(#pipeline-m-muted)"/><path class="ln" d="M176,400 L176,406 Q176,412 182,412 L474,412 Q480,412 480,418 L480,424" marker-end="url(#pipeline-m-muted)"/><path class="ln" d="M480,488 L480,512" marker-end="url(#pipeline-m-muted)"/><path class="ln" d="M480,576 L480,582 Q480,588 486,588 L778,588 Q784,588 784,594 L784,600" marker-end="url(#pipeline-m-muted)"/><path class="ln" d="M784,664 L784,688" marker-end="url(#pipeline-m-muted)"/><path class="ln ln-accent dash" d="M872,720 L888,720 Q896,720 896,712 L896,640 Q896,632 888,632 L872,632" marker-end="url(#pipeline-m-accent)"/><rect class="mask" x="838.0" y="670.0" width="50.0" height="12" rx="2"/><text class="t-arrow" x="863.0" y="679.0" text-anchor="middle">SI FALLA</text><rect class="mask" x="88.0" y="72" width="176" height="64" rx="6"/><rect class="box" x="88.0" y="72" width="176" height="64" rx="6"/><text class="t-name" x="176.0" y="94" text-anchor="middle">Abre un PR</text><text class="t-name" x="176.0" y="108" text-anchor="middle">hacia develop</text><text class="t-sub" x="176.0" y="124" text-anchor="middle">rama feature/*</text><rect class="mask" x="392.0" y="160" width="176" height="64" rx="6"/><rect class="box" x="392.0" y="160" width="176" height="64" rx="6"/><text class="t-name" x="480.0" y="182" text-anchor="middle">Corre el CI</text><text class="t-name" x="480.0" y="196" text-anchor="middle">automático</text><text class="t-sub" x="480.0" y="212" text-anchor="middle">ci.yml</text><rect class="mask" x="88.0" y="248" width="176" height="64" rx="6"/><rect class="box" x="88.0" y="248" width="176" height="64" rx="6"/><text class="t-name" x="176.0" y="270" text-anchor="middle">Revisan y</text><text class="t-name" x="176.0" y="284" text-anchor="middle">mezclan</text><text class="t-sub" x="176.0" y="300" text-anchor="middle">persona + CI verde</text><rect class="mask" x="88.0" y="336" width="176" height="64" rx="6"/><rect class="box" x="88.0" y="336" width="176" height="64" rx="6"/><text class="t-name" x="176.0" y="358" text-anchor="middle">PR de develop</text><text class="t-name" x="176.0" y="372" text-anchor="middle">hacia main</text><text class="t-sub" x="176.0" y="388" text-anchor="middle">la entrega</text><rect class="mask" x="392.0" y="424" width="176" height="64" rx="6"/><rect class="box box-ext" x="392.0" y="424" width="176" height="64" rx="6"/><text class="t-name" x="480.0" y="446" text-anchor="middle">Prueba main y</text><text class="t-name" x="480.0" y="460" text-anchor="middle">crea la imagen</text><text class="t-sub" x="480.0" y="476" text-anchor="middle">etiqueta = commit</text><rect class="mask" x="392.0" y="512" width="176" height="64" rx="6"/><rect class="box box-focal" x="392.0" y="512" width="176" height="64" rx="6"/><text class="t-name" x="480.0" y="534" text-anchor="middle">Espera tu</text><text class="t-name" x="480.0" y="548" text-anchor="middle">aprobación</text><text class="t-sub" x="480.0" y="564" text-anchor="middle">entorno production</text><rect class="mask" x="696.0" y="600" width="176" height="64" rx="6"/><rect class="box box-ext" x="696.0" y="600" width="176" height="64" rx="6"/><text class="t-name" x="784.0" y="622" text-anchor="middle">Respalda y</text><text class="t-name" x="784.0" y="636" text-anchor="middle">actualiza</text><text class="t-sub" x="784.0" y="652" text-anchor="middle">compose pull + up</text><rect class="mask" x="696.0" y="688" width="176" height="64" rx="6"/><rect class="box box-ext" x="696.0" y="688" width="176" height="64" rx="6"/><text class="t-name" x="784.0" y="710" text-anchor="middle">Comprueba la</text><text class="t-name" x="784.0" y="724" text-anchor="middle">salud</text><text class="t-sub" x="784.0" y="740" text-anchor="middle">si falla, vuelve</text><text class="t-eyebrow" x="176.0" y="44" text-anchor="middle">DESARROLLADOR</text><text class="t-eyebrow" x="480.0" y="44" text-anchor="middle">GITHUB ACTIONS</text><text class="t-eyebrow" x="784.0" y="44" text-anchor="middle">SERVIDOR VPS</text><line class="hair" x1="32" y1="796" x2="928" y2="796"/><text class="t-eyebrow" x="32" y="812">LEYENDA</text><rect class="box" x="108" y="804" width="16" height="10" rx="2"/><text class="t-sub" x="132" y="812">Existe hoy</text><rect class="box box-ext" x="216.0" y="804" width="16" height="10" rx="2"/><text class="t-sub" x="240.0" y="812">Propuesta</text><rect class="box box-focal" x="318.4" y="804" width="16" height="10" rx="2"/><text class="t-sub" x="342.4" y="812">Puerta humana</text><line class="ln ln-accent dash" x1="443.2" y1="809" x2="467.2" y2="809"/><text class="t-sub" x="475.2" y="812">Vuelta atrás</text></svg></div><figcaption><b>Figura 13.</b> Los cuatro primeros pasos ya existen. Del quinto en adelante es una propuesta: el CI sobre <code>main</code> crea la imagen, una persona aprueba, y el servidor se respalda, se actualiza y se comprueba. Si falla la comprobación, se vuelve a la versión anterior.</figcaption></figure>
+
+  <h4>Camino normal: una mejora o un arreglo sin urgencia</h4>
+  <ol class="steps">
+    <li>Crear la rama desde <code>develop</code> (<code>feature/…</code> o <code>fix/…</code>) y abrir un PR hacia <code>develop</code>.</li>
+    <li>El CI corre solo. Si queda rojo, se arregla en la misma rama; no se mezcla en rojo.</li>
+    <li>Alguien más lo revisa y se mezcla. <code>develop</code> es donde se prueba todo junto.</li>
+    <li>Cuando <code>develop</code> está estable, se abre un PR de <code>develop</code> hacia <code>main</code>. Eso es la <strong>entrega</strong>.</li>
+    <li>Al llegar a <code>main</code>, el despliegue lo lleva a producción (propuesta, ver abajo).</li>
+  </ol>
+
+  <h4>Camino urgente: algo se rompió en producción</h4>
+  <ol class="steps">
+    <li><strong>Primero se contiene:</strong> si hay datos en riesgo, se suspende la empresa afectada con <code>PUT /api/plataforma/empresas/{id}/estado</code> o se vuelve a la versión anterior. Eso es una operación, no un cambio de código.</li>
+    <li>Se crea <code>hotfix/…</code> desde <code>main</code>, con el arreglo más chico posible y una prueba que reproduce el error.</li>
+    <li>PR hacia <code>main</code>, CI verde, aprobación y despliegue por el mismo camino de siempre. Un hotfix no se salta el CI; solo se salta <code>develop</code> para ir más rápido.</li>
+    <li>Después se mezcla también en <code>develop</code>. Sin este paso el error vuelve en la próxima entrega.</li>
+    <li>Se anota qué pasó y se agrega o ajusta el riesgo en la matriz.</li>
+  </ol>
+
+  <h4>Qué haría el despliegue automático <span class="pill plan">propuesta</span></h4>
+  <ol class="steps">
+    <li><strong>Imagen.</strong> Con <code>main</code> en verde, se construye la imagen del backend y se sube a GitHub Container Registry con el hash del commit como etiqueta. Así cada versión se puede identificar y recuperar.</li>
+    <li><strong>Aprobación.</strong> El job de despliegue declara <code>environment: production</code>. GitHub se detiene hasta que un revisor autorizado lo apruebe.</li>
+    <li><strong>Respaldo.</strong> En el servidor, <code>scripts/respaldar-empresa.sh</code> por cada empresa, el catálogo y el volumen <code>secretos</code>.</li>
+    <li><strong>Actualización.</strong> <code>docker compose pull</code> y <code>up -d</code> con la etiqueta nueva. Al arrancar, el backend corre Flyway sobre <strong>todas</strong> las bases (<code>MigracionInicializador</code>) y deja el resultado en el catálogo.</li>
+    <li><strong>Comprobación.</strong> El <em>liveness</em> (<code>/actuator/health/liveness</code>) solo dice que la aplicación responde; no prueba las bases. Por eso conviene sumar una prueba corta: entrar con el operador y hacer una consulta a una empresa.</li>
+    <li><strong>Vuelta atrás.</strong> Si falla, el script vuelve a levantar la etiqueta anterior.</li>
+  </ol>
+  <div class="note warn"><p class="eyebrow">Cuidado con las migraciones</p>
+  <p>Volver a la imagen anterior <strong>no deshace</strong> lo que Flyway ya cambió en las bases, y como migra todas las empresas en cada arranque, una migración mala las afecta
+  a todas a la vez. Regla para el equipo: los cambios de esquema se hacen en <strong>dos entregas</strong>. Primero se agrega lo nuevo sin quitar nada (la versión vieja sigue funcionando),
+  y recién en una entrega posterior se elimina lo viejo. Y siempre se respalda antes de desplegar.</p></div>
+
+  <h4>Esqueleto del workflow de despliegue <span class="pill plan">propuesta</span></h4>
+<pre><code># .github/workflows/deploy.yml   (ilustrativo: no existe ni se probó)
+name: Deploy
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: read
+  packages: write              # para subir la imagen a ghcr.io
+jobs:
+  imagen:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@&lt;sha fijado&gt;
+      # construir backend/Dockerfile y subir ghcr.io/&lt;org&gt;/checkinobra-backend:${{ github.sha }}
+  desplegar:
+    needs: imagen
+    runs-on: ubuntu-latest
+    environment: production    # aquí se detiene hasta que alguien apruebe
+    steps:
+      - name: Actualizar el servidor
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}   # llave que solo puede correr el script
+          HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          # guardar la llave, verificar la huella del servidor y ejecutar:
+          ssh deploy@"$HOST" "cd /opt/checkinobra &amp;&amp; ./scripts/desplegar.sh ${{ github.sha }}"</code></pre>
+  <p>La lógica de verdad (respaldar, actualizar, comprobar, volver atrás) viviría en un script del repo, <code>scripts/desplegar.sh</code>, que también se puede probar a mano. El workflow solo lo dispara.</p>
+
+  <h4>Dónde se configura <span class="pill plan">propuesta</span></h4>
+  <div class="table-wrap"><table><thead><tr><th>Dónde, en GitHub</th><th>Qué se configura</th></tr></thead><tbody>
+  <tr><td>Settings → Branches</td><td>Proteger <code>main</code> y <code>develop</code>: exigir PR, exigir que pasen <code>Backend (Spring Boot + Maven)</code> y <code>Mobile (Flutter)</code>, exigir revisión y bloquear el push directo.</td></tr>
+  <tr><td>Settings → Environments → <code>production</code></td><td>Revisores obligatorios, y que solo se pueda desplegar desde <code>main</code>.</td></tr>
+  <tr><td>Settings → Secrets and variables → Actions</td><td>La llave de despliegue (<code>DEPLOY_SSH_KEY</code>) y el host. <strong>Las claves de la aplicación no van aquí:</strong> con la propuesta viven en OpenBao.</td></tr>
+  <tr><td>Settings → Variables</td><td><code>GHAS=true</code> si el repositorio tiene GitHub Advanced Security, para que CodeQL y la revisión de dependencias corran de verdad.</td></tr>
+  </tbody></table></div>
+
+  <h4>La app móvil sigue otro ritmo</h4>
+  <p>El APK no se actualiza solo: cada teléfono tiene la versión que se instaló. Por eso el backend debe seguir aceptando a las versiones anteriores de la app mientras haya teléfonos sin actualizar.
+  Los cambios incompatibles de la API se hacen también en dos pasos. El APK de producción se construye a mano con <code>release-apk.yml</code> cuando <code>vars.API_BASE_URL</code> apunta al dominio nuevo.</p>
+
+  <h4>Lista de revisión antes de desplegar</h4>
+  <ul>
+    <li>El CI de <code>main</code> está en verde y el PR de entrega fue revisado.</li>
+    <li>Hay respaldo reciente de cada empresa, del catálogo y de los secretos, y se sabe cómo restaurarlo.</li>
+    <li>Las migraciones nuevas no quitan nada que la versión anterior necesite.</li>
+    <li>Si se reinicia el VPS, hay quien tenga las llaves para abrir OpenBao. Reiniciar solo el backend no lo sella.</li>
+    <li>Después: prueba corta con el operador y una empresa, y revisar el log de migraciones y de seguridad.</li>
+  </ul>
+  <p>Ninguno de estos pasos existe como automatización hoy. Tampoco verifiqué cómo están configuradas las protecciones, los secretos ni la variable <code>GHAS</code> en GitHub: eso se ve en la configuración del repositorio, no en el código.</p>
+</section>
+
+<section id="openbao">
+  <h2>OpenBao: dónde se guardan las claves</h2>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Hoy las claves secretas están en un archivo <code>.env</code> y en archivos sueltos de una carpeta. Es como dejar las llaves de la casa
+  bajo el felpudo. OpenBao es una <strong>caja fuerte</strong>: las llaves están dentro, la caja tiene un candado que se abre con
+  <strong>tres llaves de cinco</strong> repartidas entre personas distintas, y anota quién abrió qué.</p></div>
+  <p><strong>Qué es.</strong> OpenBao es software libre para guardar secretos, una bifurcación de HashiCorp Vault mantenida por la comunidad
+  (licencia MPL 2.0). Su costo es cero; lo que cuesta es el servidor donde corre y quien lo opera.</p>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 520" role="img" aria-labelledby="openbao-title openbao-desc" xmlns="http://www.w3.org/2000/svg"><title id="openbao-title">Cómo el backend recibe sus claves de OpenBao</title><desc id="openbao-desc">El operador abre OpenBao con llaves compartidas; el backend se identifica con AppRole, recibe la clave de la base de cada empresa y se conecta a PostgreSQL; OpenBao respalda sus datos cifrados.</desc><defs><marker id="openbao-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="openbao-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="openbao-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><path class="ln" d="M492,112 L492,200" marker-end="url(#openbao-m-muted)"/><path class="ln ln-link" d="M240,232 L392,232" marker-end="url(#openbao-m-link)"/><path class="ln dash" d="M392,272 L240,272" marker-end="url(#openbao-m-muted)"/><path class="ln dash" d="M592,248 L744,248" marker-end="url(#openbao-m-muted)"/><path class="ln" d="M140,296 L140,360" marker-end="url(#openbao-m-muted)"/><rect class="mask" x="500.0" y="150" width="75.0" height="12" rx="2"/><text class="t-arrow" x="537.5" y="159" text-anchor="middle">UNSEAL 3 DE 5</text><rect class="mask" x="283.5" y="212" width="65.0" height="12" rx="2"/><text class="t-arrow" x="316.0" y="221" text-anchor="middle">1 · APPROLE</text><rect class="mask" x="283.5" y="252" width="65.0" height="12" rx="2"/><text class="t-arrow" x="316.0" y="261" text-anchor="middle">2 · SECRETO</text><rect class="mask" x="643.0" y="228" width="50.0" height="12" rx="2"/><text class="t-arrow" x="668.0" y="237" text-anchor="middle">SNAPSHOT</text><rect class="mask" x="148.0" y="322" width="70.0" height="12" rx="2"/><text class="t-arrow" x="183.0" y="331" text-anchor="middle">3 · CLAVE BD</text><rect class="mask" x="392" y="48" width="200" height="64" rx="6"/><rect class="box box-user" x="392" y="48" width="200" height="64" rx="6"/><text class="t-name" x="492.0" y="78" text-anchor="middle">Operadores</text><text class="t-sub" x="492.0" y="92" text-anchor="middle">3 de 5 llaves</text><rect class="mask" x="40" y="200" width="200" height="96" rx="6"/><rect class="box" x="40" y="200" width="200" height="96" rx="6"/><rect class="tag" x="48" y="206" width="26" height="12" rx="2"/><text class="t-tag" x="61" y="215" text-anchor="middle">API</text><text class="t-name" x="140.0" y="246" text-anchor="middle">Backend</text><text class="t-sub" x="140.0" y="260" text-anchor="middle">AlmacenDeSecretos</text><rect class="mask" x="392" y="200" width="200" height="96" rx="6"/><rect class="box box-focal" x="392" y="200" width="200" height="96" rx="6"/><rect class="tag" x="400" y="206" width="42" height="12" rx="2"/><text class="t-tag" x="421" y="215" text-anchor="middle">BÓVEDA</text><text class="t-name" x="492.0" y="246" text-anchor="middle">OpenBao</text><text class="t-sub" x="492.0" y="260" text-anchor="middle">KV v2 + AppRole</text><rect class="mask" x="744" y="200" width="176" height="96" rx="6"/><rect class="box box-store" x="744" y="200" width="176" height="96" rx="6"/><text class="t-name" x="832.0" y="238" text-anchor="middle">Respaldo</text><text class="t-name" x="832.0" y="252" text-anchor="middle">cifrado</text><text class="t-sub" x="832.0" y="268" text-anchor="middle">snapshot</text><rect class="mask" x="40" y="360" width="200" height="72" rx="6"/><rect class="box box-store" x="40" y="360" width="200" height="72" rx="6"/><text class="t-name" x="140.0" y="394" text-anchor="middle">Bases de empresas</text><text class="t-sub" x="140.0" y="408" text-anchor="middle">rol app_e&lt;RUT&gt;</text><line class="hair" x1="32" y1="468" x2="928" y2="468"/><text class="t-eyebrow" x="32" y="484">LEYENDA</text><rect class="box box-user" x="108" y="476" width="16" height="10" rx="2"/><text class="t-sub" x="132" y="484">Personas</text><rect class="box" x="204.8" y="476" width="16" height="10" rx="2"/><text class="t-sub" x="228.8" y="484">Servicio</text><rect class="box box-focal" x="301.6" y="476" width="16" height="10" rx="2"/><text class="t-sub" x="325.6" y="484">Bóveda</text><rect class="box box-store" x="387.20000000000005" y="476" width="16" height="10" rx="2"/><text class="t-sub" x="411.20000000000005" y="484">Datos</text><line class="ln dash" x1="467.20000000000005" y1="481" x2="491.20000000000005" y2="481"/><text class="t-sub" x="499.20000000000005" y="484">Respuesta o copia</text></svg></div><figcaption><b>Figura 9.</b> Flujo propuesto. El backend se identifica con AppRole, recibe la clave de la base de cada empresa y recién ahí se conecta a Postgres. Las llaves de apertura (unseal) quedan en personas, no en el servidor.</figcaption></figure>
+  <div class="table-wrap"><table><thead><tr><th>Secreto</th><th>Dónde está hoy</th><th>Con OpenBao</th></tr></thead><tbody>
+  <tr><td><code>JWT_SECRET</code></td><td><code>.env</code> (el backend se niega a arrancar si es corto o de ejemplo)</td><td>Ruta <code>checkinobra/app</code>, se lee al arrancar</td></tr>
+  <tr><td>Claves de los roles de Postgres (<code>app</code>, migrador, plataforma, aprovisionador)</td><td><code>.env</code></td><td>Ruta <code>checkinobra/db</code></td></tr>
+  <tr><td>Clave de cada empresa (<code>app_e&lt;RUT&gt;</code>)</td><td>Archivo modo 600 en el volumen <code>secretos</code>; el catálogo guarda solo la referencia <code>secreto_ref</code></td><td>Ruta <code>checkinobra/empresas/e&lt;RUT&gt;</code>; <code>secreto_ref</code> pasaría a un formato <code>bao:…</code></td></tr>
+  <tr><td>Operador de plataforma y primer admin</td><td><code>.env</code> (<code>PLATAFORMA_OPERADOR_*</code>, <code>PRIMER_ADMIN_CLAVE</code>)</td><td>Ruta <code>checkinobra/bootstrap</code>; se usan una vez</td></tr>
+  <tr><td>Llaves de firma del APK</td><td>Secretos de GitHub Actions</td><td>No cambian: no pertenecen al servidor</td></tr>
+  </tbody></table></div>
+  <h4>Cómo se conectaría el backend</h4>
+  <ul>
+    <li><strong>Identidad:</strong> AppRole (un <em>RoleID</em> y un <em>SecretID</em> que entrega el despliegue). El token que devuelve vive poco y solo puede leer las rutas que su política permite.</li>
+    <li><strong>Código:</strong> <code>AlmacenDeSecretos</code> ya separa "guardar" de "resolver una referencia" (<code>file:</code>, <code>env:</code>). Se agregaría un tercer tipo, <code>bao:</code>, sin tocar el resto del sistema.</li>
+    <li><strong>El alta de empresa</strong> escribiría la clave nueva en OpenBao en el paso 4, con una política que permite crear solo bajo <code>checkinobra/empresas/*</code>.</li>
+  </ul>
+  <div class="note warn"><p class="eyebrow">Lo que hay que saber antes de adoptarlo</p>
+  <p><strong>OpenBao arranca sellado.</strong> Después de reiniciar el VPS, nadie puede leer secretos hasta que dos o tres personas pongan sus llaves.
+  Mientras tanto el backend no puede abrir bases de empresas nuevas. Con un solo servidor no hay apertura automática segura. Hay que escribir el procedimiento,
+  repartir las llaves y ensayarlo. Por eso en el mapa de riesgos aparece R16.</p></div>
+  <p>Los respaldos de OpenBao (<em>snapshots</em>) también hay que sacarlos del servidor. Esta integración es una propuesta: no la probé contra el código actual.</p>
+</section>
+
+<section id="pruebas">
+  <h2>Pruebas realizadas y por qué dan confianza</h2>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Probar es como revisar un auto antes de un viaje largo. Primero cada pieza suelta (los frenos, las luces), luego el auto andando
+  en un camino de verdad, luego un recorrido completo de principio a fin, y por último alguien externo que busca fallas de seguridad.
+  Cuantas más revisiones distintas, más difícil es que una falla pase.</p></div>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 472" role="img" aria-labelledby="pruebas-title pruebas-desc" xmlns="http://www.w3.org/2000/svg"><title id="pruebas-title">Qué capa de pruebas cuida cada cosa</title><desc id="pruebas-desc">Pila de cinco niveles de prueba, de las unitarias a la revisión manual de seguridad, con el nivel de integración contra Postgres real resaltado.</desc><defs><marker id="pruebas-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="pruebas-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="pruebas-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><rect class="layer" x="80" y="56" width="800" height="64"/><rect class="layer" x="80" y="120" width="800" height="64"/><rect class="layer" x="80" y="184" width="800" height="64"/><rect class="layer layer-focal" x="80" y="248" width="800" height="64"/><rect class="layer" x="80" y="312" width="800" height="64"/><path class="ln" d="M40,360 L40,72" marker-end="url(#pruebas-m-muted)"/><text class="t-tag-lg" x="96" y="91">L5</text><text class="t-layer" x="144" y="84">Revisión manual de seguridad</text><text class="t-sub" x="144" y="102">OWASP Top 10 · ASVS · MASVS · 2026-11-19</text><text class="t-sub" x="864" y="91" text-anchor="end">docs/auditoria</text><text class="t-tag-lg" x="96" y="155">L4</text><text class="t-layer" x="144" y="148">Revisión automática en CI</text><text class="t-sub" x="144" y="166">mvnw verify · flutter analyze, test, build apk</text><text class="t-sub" x="864" y="155" text-anchor="end">.github/workflows/ci.yml</text><text class="t-tag-lg" x="96" y="219">L3</text><text class="t-layer" x="144" y="212">Recorridos completos por rol</text><text class="t-sub" x="144" y="230">acceso · aislamiento · idempotencia · kardex</text><text class="t-sub" x="864" y="219" text-anchor="end">scripts/flujos_api.py</text><text class="t-tag-lg" x="96" y="283">L2</text><text class="t-layer" x="144" y="276">Integración contra Postgres real</text><text class="t-sub" x="144" y="294">48 clases @SpringBootTest llamando a la API por HTTP</text><text class="t-sub" x="864" y="283" text-anchor="end">backend/src/test/java</text><text class="t-tag-lg" x="96" y="347">L1</text><text class="t-layer" x="144" y="340">Unitarias y de widget</text><text class="t-sub" x="144" y="358">Mockito en 14 archivos · 43 archivos Flutter</text><text class="t-sub" x="864" y="347" text-anchor="end">mobile/test</text><text class="t-eyebrow" x="40" y="44" text-anchor="middle">MÁS CARO</text><text class="t-eyebrow" x="40" y="396" text-anchor="middle">MÁS BARATO</text><line class="hair" x1="32" y1="420" x2="928" y2="420"/><text class="t-eyebrow" x="32" y="436">LEYENDA</text><line class="ln" x1="108" y1="433" x2="132" y2="433"/><text class="t-sub" x="140" y="436">Costo de correr la prueba</text><rect class="box box-focal" x="308.0" y="428" width="16" height="10" rx="2"/><text class="t-sub" x="332.0" y="436">Donde se prueba el aislamiento</text></svg></div><figcaption><b>Figura 10.</b> Cinco niveles de prueba. El de integración corre contra una base Postgres real, igual que en producción, y es donde se prueba el aislamiento entre empresas.</figcaption></figure>
+  <div class="table-wrap"><table><thead><tr><th>Nivel</th><th class="num">Cantidad</th><th>Qué demuestra</th></tr></thead><tbody>
+  <tr><td>Backend: integración y unitarias</td><td class="num">74 archivos<br>~578 <code>@Test</code></td><td>48 clases levantan Spring completo con un puerto real y llaman a la API por HTTP; 14 usan Mockito. Cubren aislamiento entre empresas, PIN sin hash expuesto, respuestas sin entidades, doble toque y concurrencia, importación y credenciales.</td></tr>
+  <tr><td>App Flutter: unitarias y de widget</td><td class="num">43 archivos<br>~613 pruebas</td><td>Lógica de saldo, formularios, sesión por empresa y accesibilidad (<code>accesibilidad_test.dart</code>: contraste ≥ 4,5:1, toques de 48 dp).</td></tr>
+  <tr><td>Recorrido por rol</td><td class="num">1 script<br>743 líneas</td><td><code>scripts/flujos_api.py</code> prueba con los cuatro roles: acceso, aislamiento, solicitudes, idempotencia, kardex y escaneo.</td></tr>
+  <tr><td>Integración continua</td><td class="num">4 flujos</td><td><code>ci.yml</code> corre <code>./mvnw -B verify</code> contra Postgres 16 y, para la app, formato, <code>flutter analyze</code>, <code>flutter test</code> y un APK de depuración. CodeQL y la revisión de dependencias están listos pero se activan solo con <code>GHAS=true</code>.</td></tr>
+  <tr><td>Auditoría de seguridad manual</td><td class="num">36 hallazgos</td><td>2026-11-19, contra OWASP Top 10, ASVS y MASVS: 3 críticos, 7 altos, 11 medios y 15 bajos. De ahí salieron los trabajos SEG1–13 y MT0–11.</td></tr>
+  </tbody></table></div>
+  <h3>Cómo se corren</h3>
+<pre><code># backend (necesita Postgres levantado; ver docker-compose.yml)
+cd backend &amp;&amp; ./mvnw -B verify
+
+# app
+cd mobile &amp;&amp; flutter analyze &amp;&amp; flutter test
+
+# recorrido por rol contra la API local
+python3 scripts/flujos_api.py</code></pre>
+  <h3>Cómo se relaciona cada prueba con una promesa del producto</h3>
+  <ul>
+    <li><strong>"Una empresa no ve a otra":</strong> <code>AislamientoEntreEmpresasTest</code> y los recorridos de aislamiento con dos bases reales.</li>
+    <li><strong>"El stock nunca queda en negativo":</strong> <code>DobleTapYConcurrenciaTest</code> y la regla de 409 en el kardex.</li>
+    <li><strong>"Un reintento no duplica un despacho":</strong> pruebas de idempotencia en el servidor y en el recorrido por rol.</li>
+    <li><strong>"Se puede leer con sol y con guantes":</strong> la prueba de accesibilidad de la paleta.</li>
+  </ul>
+  <div class="note warn"><p class="eyebrow">Brechas honestas</p>
+  <p>No hay medición de cobertura (JaCoCo), así que no podemos probar el 80 % que pide la regla del equipo. Tampoco hay Testcontainers (las pruebas usan la base del compose o del CI),
+  pruebas de carga ni escaneo dinámico de seguridad (ZAP). Ninguna prueba ejercita OpenBao porque aún no existe. Las cifras de <code>docs/ESPECIFICACION.md</code> (397 y 310 casos) son del 22-nov y
+  quedaron atrás: las de arriba son las de hoy.</p></div>
+  <h4>Lo que sumaría primero</h4>
+  <ol class="steps">
+    <li>JaCoCo en el CI con un mínimo, para tener un número real.</li>
+    <li>Una prueba de carga con 10 empresas simuladas, para medir memoria y conexiones antes de elegir el VPS.</li>
+    <li>Una prueba de restauración: respaldar una empresa y volver a levantarla en una base limpia.</li>
+  </ol>
+</section>
+
+<section id="ramas">
+  <h2>Cómo trabajamos con las ramas de Git</h2>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Piensa en un libro que se imprime. <strong><code>main</code></strong> es el libro ya impreso: lo que está ahí es lo que se entrega.
+  <strong><code>develop</code></strong> es el borrador compartido donde se juntan los capítulos nuevos. Cada persona escribe su capítulo en su propia
+  hoja (<strong><code>feature/…</code></strong>), y si encuentra una errata la corrige en otra (<strong><code>fix/…</code></strong>). Cuando el libro impreso
+  tiene un error grave, se pega una <strong>fe de erratas urgente</strong> directo sobre él (<strong><code>hotfix/…</code></strong>).
+  Nadie escribe directo en el libro impreso ni en el borrador: todo entra por una <strong>revisión</strong> (el pull request).</p></div>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 460" role="img" aria-labelledby="ramas-title ramas-desc" xmlns="http://www.w3.org/2000/svg"><title id="ramas-title">Cómo viajan los cambios entre ramas</title><desc id="ramas-desc">Cinco carriles: main recibe entregas desde develop y parches desde hotfix; develop recibe ramas de feature y de fix mediante pull requests.</desc><defs><marker id="ramas-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="ramas-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="ramas-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><line class="hair" x1="120" y1="72" x2="920" y2="72"/><text class="t-sub" x="24" y="75">main</text><line class="hair" x1="120" y1="136" x2="920" y2="136"/><text class="t-sub" x="24" y="139">hotfix/*</text><line class="hair" x1="120" y1="200" x2="920" y2="200"/><text class="t-sub" x="24" y="203">develop</text><line class="hair" x1="120" y1="264" x2="920" y2="264"/><text class="t-sub" x="24" y="267">fix/*</text><line class="hair" x1="120" y1="328" x2="920" y2="328"/><text class="t-sub" x="24" y="331">feature/*</text><line class="ln" x1="136" y1="72" x2="904" y2="72"/><line class="ln" x1="136" y1="200" x2="904" y2="200"/><path class="ln" d="M168,200 L168,320 Q168,328 176,328 L304,328 Q312,328 312,320 L312,206" marker-end="url(#ramas-m-muted)"/><path class="ln" d="M360,200 L360,256 Q360,264 368,264 L448,264 Q456,264 456,256 L456,206" marker-end="url(#ramas-m-muted)"/><path class="ln" d="M520,72 L520,128 Q520,136 528,136 L608,136 Q616,136 616,128 L616,78" marker-end="url(#ramas-m-muted)"/><path class="ln" d="M568,140 L568,194" marker-end="url(#ramas-m-muted)"/><path class="ln ln-accent" d="M760,200 L760,80" marker-end="url(#ramas-m-accent)"/><rect class="mask" x="320.0" y="258" width="20.0" height="12" rx="2"/><text class="t-arrow" x="330.0" y="267" text-anchor="middle">PR</text><rect class="mask" x="464.0" y="226" width="20.0" height="12" rx="2"/><text class="t-arrow" x="474.0" y="235" text-anchor="middle">PR</text><rect class="mask" x="624.0" y="98" width="20.0" height="12" rx="2"/><text class="t-arrow" x="634.0" y="107" text-anchor="middle">PR</text><rect class="mask" x="540.0" y="162" width="20.0" height="12" rx="2"/><text class="t-arrow" x="550.0" y="171" text-anchor="middle">PR</text><rect class="mask" x="768.0" y="130" width="20.0" height="12" rx="2"/><text class="t-arrow" x="778.0" y="139" text-anchor="middle">PR</text><circle class="dot" cx="136" cy="72" r="4"/><circle class="dot" cx="616" cy="72" r="4"/><circle class="dot" cx="136" cy="200" r="4"/><circle class="dot" cx="312" cy="200" r="4"/><circle class="dot" cx="456" cy="200" r="4"/><circle class="dot" cx="568" cy="200" r="4"/><circle class="dot" cx="216" cy="328" r="4"/><circle class="dot" cx="264" cy="328" r="4"/><circle class="dot" cx="408" cy="264" r="4"/><circle class="dot" cx="568" cy="136" r="4"/><circle class="dot dot-accent" cx="760" cy="72" r="6"/><text class="t-sub" x="760" y="58" text-anchor="middle">ENTREGA</text><text class="t-sub" x="616" y="58" text-anchor="middle">PARCHE</text><text class="t-sub" x="216" y="348" text-anchor="middle">feat</text><text class="t-sub" x="264" y="348" text-anchor="middle">test</text><text class="t-sub" x="408" y="284" text-anchor="middle">fix</text><text class="t-sub" x="568" y="124" text-anchor="middle">fix</text><text class="t-sub" x="912" y="60" text-anchor="end">protegida</text><text class="t-sub" x="912" y="188" text-anchor="end">protegida</text><line class="hair" x1="32" y1="408" x2="928" y2="408"/><text class="t-eyebrow" x="32" y="424">LEYENDA</text><line class="ln" x1="108" y1="421" x2="132" y2="421"/><text class="t-sub" x="140" y="424">Rama que vuelve con un pull request</text><line class="ln ln-accent" x1="364.0" y1="421" x2="388.0" y2="421"/><text class="t-sub" x="396.0" y="424">Entrega a main</text></svg></div><figcaption><b>Figura 11.</b> Un feature y un fix entran a <code>develop</code>. Un hotfix nace de <code>main</code>, vuelve a <code>main</code> y también a <code>develop</code> para no perder el arreglo. La entrega pasa de <code>develop</code> a <code>main</code>.</figcaption></figure>
+  <div class="table-wrap"><table><thead><tr><th>Rama</th><th>Nace de</th><th>Vuelve a</th><th>Para qué</th><th>Ejemplo</th></tr></thead><tbody>
+  <tr><td><code>main</code></td><td>—</td><td>—</td><td>Lo entregado y estable. Protegida.</td><td>PR #219 (develop → main)</td></tr>
+  <tr><td><code>develop</code></td><td>—</td><td>main (entrega)</td><td>Integración: todo llega aquí primero. Protegida. El CI corre sobre ella.</td><td>PR #217</td></tr>
+  <tr><td><code>feature/&lt;tema&gt;</code></td><td>develop</td><td>develop</td><td>Algo nuevo, de una sola idea.</td><td><code>feature/mt12-cola-offline</code></td></tr>
+  <tr><td><code>fix/&lt;nº&gt;-&lt;tema&gt;</code></td><td>develop</td><td>develop</td><td>Un error que no es urgente.</td><td><code>fix/76-orden-listados</code></td></tr>
+  <tr><td><code>hotfix/&lt;tema&gt;</code></td><td>main</td><td>main y develop</td><td>Un error grave en lo entregado.</td><td><code>hotfix/token-vencido</code></td></tr>
+  <tr><td><code>docs/&lt;tema&gt;</code></td><td>develop</td><td>develop</td><td>Solo documentación.</td><td><code>docs-listados-sin-orden</code> (#218)</td></tr>
+  <tr><td><code>dependabot/…</code></td><td>develop</td><td>develop</td><td>Actualizaciones de dependencias, cada semana.</td><td>Automática</td></tr>
+  <tr><td><code>release/&lt;versión&gt;</code></td><td>develop</td><td>main y develop</td><td>Congelar una entrega para pulirla. <strong>Opcional</strong>; hoy no la usamos.</td><td>—</td></tr>
+  </tbody></table></div>
+  <div class="note"><p class="eyebrow">Hoy y propuesta</p>
+  <p>Hoy las ramas tienen nombres descriptivos sin prefijo (<code>seg1-…</code> a <code>seg13-…</code> para seguridad, <code>mt1-…</code> a <code>mt11-…</code> para multitenant, <code>fix76-…</code>, <code>docs-…</code>).
+  El flujo ya se parece a lo que muestra la figura: ramas cortas, PR hacia <code>develop</code>, y <code>develop</code> hacia <code>main</code> por PR.
+  Lo que <span class="pill plan">propuesta</span> es <strong>agregar el prefijo</strong> (<code>feature/</code>, <code>fix/</code>, <code>hotfix/</code>) para que se entienda de un vistazo qué es cada rama.</p></div>
+  <h3>El camino de un cambio, paso a paso</h3>
+  <ol class="steps">
+    <li><strong>Partir de lo último.</strong> <code>git switch develop &amp;&amp; git pull</code>, y recién ahí <code>git switch -c feature/mi-tema</code>.</li>
+    <li><strong>Commits chicos y con nombre claro.</strong> Formato <code>tipo: descripción</code>. Los tipos son <code>feat</code>, <code>fix</code>, <code>refactor</code>, <code>docs</code>, <code>test</code>, <code>chore</code>, <code>perf</code> y <code>ci</code>. Ejemplo real: <code>fix: los listados de materiales y herramientas salen ordenados por nombre y id</code>.</li>
+    <li><strong>Subir la rama</strong> con <code>git push -u origin feature/mi-tema</code> y abrir un pull request hacia <code>develop</code>.</li>
+    <li><strong>Esperar al revisor automático.</strong> El CI compila y corre las pruebas. Si queda rojo, no se mezcla.</li>
+    <li><strong>Revisión de personas.</strong> Según el informe del proyecto (§9.3), las dos ramas están protegidas, los tres integrantes revisan y nada se mezcla con una sola aprobación ni sin build verde. Esa protección se configura en GitHub; no está en el repositorio, así que conviene confirmarla ahí.</li>
+    <li><strong>Mezclar y borrar la rama.</strong> El historial queda con commits de tipo <code>Merge pull request #N</code>.</li>
+    <li><strong>Entrega.</strong> Un PR de <code>develop</code> a <code>main</code>, con el CI verde.</li>
+  </ol>
+  <h4>Si hay un error grave en <code>main</code></h4>
+<pre><code>git switch main &amp;&amp; git pull
+git switch -c hotfix/token-vencido
+# arreglar, probar, commit "fix: ..."
+git push -u origin hotfix/token-vencido
+# PR hacia main y, una vez mezclado, otro PR hacia develop
+# (si no, el arreglo se pierde en la próxima entrega)</code></pre>
+  <p>Reglas cortas: <strong>no se empuja directo a <code>main</code> ni a <code>develop</code></strong>; no se reescribe el historial de una rama compartida (<code>push --force</code>);
+  una rama vive días, no semanas; y si <code>develop</code> avanzó, se trae a tu rama antes de pedir la revisión.</p>
+</section>
+
+<section id="riesgos">
+  <h2>Matriz de riesgos</h2>
+  <div class="simple"><p class="eyebrow">En simple</p>
+  <p>Un riesgo es algo que <strong>podría</strong> salir mal. Para cada uno nos hacemos dos preguntas: <em>¿qué tan probable es que pase?</em> y
+  <em>¿qué tan grave sería si pasa?</em> Se multiplican y da un puntaje. Es como decidir qué hacer antes de salir a jugar:
+  si hay una nube lejana (poco probable y poco grave) sales igual; si hay tormenta encima (muy probable y muy grave) te quedas y te preocupas de eso primero.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Nivel</th><th>Probabilidad</th><th>Impacto</th></tr></thead><tbody>
+  <tr><td><strong>Baja · Bajo (1)</strong></td><td>Es raro que pase en el semestre</td><td>Molesta pero se resuelve el mismo día</td></tr>
+  <tr><td><strong>Media · Medio (2)</strong></td><td>Puede pasar</td><td>Atrasa una entrega o obliga a rehacer trabajo</td></tr>
+  <tr><td><strong>Alta · Alto (3)</strong></td><td>Es probable o ya está pasando</td><td>Detiene el proyecto o compromete datos de clientes</td></tr>
+  </tbody></table></div>
+  <p><strong>Exposición = probabilidad × impacto</strong>, de 1 a 9. Regla del proyecto: lo que cae en Alta/Alto se revisa en cada planificación de sprint. Aquí propongo
+  además mirar todo lo que valga 6 o más.</p>
+  <figure><div class="diagram-container"><svg class="diagram" style="min-width:960px" viewBox="0 0 960 392" role="img" aria-labelledby="riesgos-title riesgos-desc" xmlns="http://www.w3.org/2000/svg"><title id="riesgos-title">Mapa de calor de riesgos</title><desc id="riesgos-desc">Matriz de tres por tres con probabilidad en las filas e impacto en las columnas; cada casilla lista los riesgos que caen en ella y la casilla alta-alta está resaltada.</desc><defs><marker id="riesgos-m-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-muted" points="0 0, 8 3, 0 6"/></marker><marker id="riesgos-m-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-accent" points="0 0, 8 3, 0 6"/></marker><marker id="riesgos-m-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk mk-link" points="0 0, 8 3, 0 6"/></marker></defs><rect class="bg" width="100%" height="100%"/><rect class="cell-bg" x="160" y="72" width="236" height="76"/><rect class="cell" style="fill-opacity:0.16" x="160" y="72" width="236" height="76"/><rect class="cell-bg" x="400" y="72" width="236" height="76"/><rect class="cell" style="fill-opacity:0.3" x="400" y="72" width="236" height="76"/><rect class="cell-bg" x="640" y="72" width="236" height="76"/><rect class="cell-focal" x="640" y="72" width="236" height="76"/><rect class="cell-bg" x="160" y="152" width="236" height="76"/><rect class="cell" style="fill-opacity:0.1" x="160" y="152" width="236" height="76"/><rect class="cell-bg" x="400" y="152" width="236" height="76"/><rect class="cell" style="fill-opacity:0.22" x="400" y="152" width="236" height="76"/><rect class="cell-bg" x="640" y="152" width="236" height="76"/><rect class="cell" style="fill-opacity:0.3" x="640" y="152" width="236" height="76"/><rect class="cell-bg" x="160" y="232" width="236" height="76"/><rect class="cell" style="fill-opacity:0.06" x="160" y="232" width="236" height="76"/><rect class="cell-bg" x="400" y="232" width="236" height="76"/><rect class="cell" style="fill-opacity:0.1" x="400" y="232" width="236" height="76"/><rect class="cell-bg" x="640" y="232" width="236" height="76"/><rect class="cell" style="fill-opacity:0.16" x="640" y="232" width="236" height="76"/><text class="t-eyebrow" x="160" y="28">IMPACTO</text><text class="t-eyebrow" x="24" y="52">PROBABILIDAD</text><text class="t-sub" x="278" y="56" text-anchor="middle">BAJO</text><text class="t-sub" x="518" y="56" text-anchor="middle">MEDIO</text><text class="t-sub" x="758" y="56" text-anchor="middle">ALTO</text><text class="t-sub" x="148" y="112" text-anchor="end">ALTA</text><rect class="rchip" x="476" y="100" width="40" height="20" rx="4"/><text class="t-chip-s" x="496" y="114" text-anchor="middle">R5</text><rect class="rchip" x="520" y="100" width="40" height="20" rx="4"/><text class="t-chip-s" x="540" y="114" text-anchor="middle">R11</text><rect class="rchip" x="694" y="100" width="40" height="20" rx="4"/><text class="t-chip-s" x="714" y="114" text-anchor="middle">R1</text><rect class="rchip" x="738" y="100" width="40" height="20" rx="4"/><text class="t-chip-s" x="758" y="114" text-anchor="middle">R2</text><rect class="rchip" x="782" y="100" width="40" height="20" rx="4"/><text class="t-chip-s" x="802" y="114" text-anchor="middle">R9</text><text class="t-sub" x="148" y="192" text-anchor="end">MEDIA</text><rect class="rchip" x="258" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="278" y="194" text-anchor="middle">R12</text><rect class="rchip" x="410" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="430" y="194" text-anchor="middle">R3</text><rect class="rchip" x="454" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="474" y="194" text-anchor="middle">R6</text><rect class="rchip" x="498" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="518" y="194" text-anchor="middle">R7</text><rect class="rchip" x="542" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="562" y="194" text-anchor="middle">R8</text><rect class="rchip" x="586" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="606" y="194" text-anchor="middle">R19</text><rect class="rchip" x="650" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="670" y="194" text-anchor="middle">R4</text><rect class="rchip" x="694" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="714" y="194" text-anchor="middle">R10</text><rect class="rchip" x="738" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="758" y="194" text-anchor="middle">R13</text><rect class="rchip" x="782" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="802" y="194" text-anchor="middle">R15</text><rect class="rchip" x="826" y="180" width="40" height="20" rx="4"/><text class="t-chip-s" x="846" y="194" text-anchor="middle">R18</text><text class="t-sub" x="148" y="272" text-anchor="end">BAJA</text><rect class="rchip" x="498" y="260" width="40" height="20" rx="4"/><text class="t-chip-s" x="518" y="274" text-anchor="middle">R17</text><rect class="rchip" x="716" y="260" width="40" height="20" rx="4"/><text class="t-chip-s" x="736" y="274" text-anchor="middle">R14</text><rect class="rchip" x="760" y="260" width="40" height="20" rx="4"/><text class="t-chip-s" x="780" y="274" text-anchor="middle">R16</text><line class="hair" x1="32" y1="340" x2="928" y2="340"/><text class="t-eyebrow" x="32" y="356">LEYENDA</text><rect class="box" x="108" y="348" width="16" height="10" rx="2"/><text class="t-sub" x="132" y="356">Cada recuadro es un riesgo (R#)</text><rect class="box box-focal" x="333.6" y="348" width="16" height="10" rx="2"/><text class="t-sub" x="357.6" y="356">Revisar en cada planificación</text></svg></div><figcaption><b>Figura 12.</b> Mapa de calor. Cada recuadro es un riesgo de la tabla. Cuanto más oscura la casilla, mayor la exposición.</figcaption></figure>
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>Riesgo</th><th>Prob.</th><th>Impacto</th><th class="num">Expos.</th><th>Estado</th><th>Qué hacemos</th></tr></thead><tbody><tr><td><strong>R1</strong></td><td>Coeficientes de cubicación de referencia, no reales</td><td>Alta</td><td>Alta</td><td class="num">9</td><td><span class="pill bad">Abierto</span></td><td>Reemplazar por tablas de rendimiento reales antes de defender un presupuesto.</td></tr><tr><td><strong>R2</strong></td><td>Sin cola sin conexión: en obra sin señal no se registra nada</td><td>Alta</td><td>Alta</td><td class="num">9</td><td><span class="pill bad">Abierto</span></td><td>Fuera de esta entrega (MT10). Diseño listo en cola-offline-por-empresa.md.</td></tr><tr><td><strong>R9</strong></td><td>El bodeguero rechaza la app</td><td>Alta</td><td>Alta</td><td class="num">9</td><td><span class="pill bad">Abierto</span></td><td>Capacitación, período en paralelo y plan manual de respaldo.</td></tr><tr><td><strong>R4</strong></td><td>Secretos por defecto o en archivos</td><td>Media</td><td>Alta</td><td class="num">6</td><td><span class="pill ok">Mitigado</span></td><td>Sin valores por defecto (SEG1, SEG3, SEG6). OpenBao quita los archivos.</td></tr><tr><td><strong>R5</strong></td><td>Cobertura de pruebas sin medir</td><td>Alta</td><td>Media</td><td class="num">6</td><td><span class="pill warn">Parcial</span></td><td>Hay 578 + 613 pruebas, pero no JaCoCo ni Testcontainers. Medir y fijar un mínimo en CI.</td></tr><tr><td><strong>R10</strong></td><td>Sin obra piloto real</td><td>Media</td><td>Alta</td><td class="num">6</td><td><span class="pill bad">Abierto</span></td><td>Compromiso escrito de una constructora; obra simulada como plan B.</td></tr><tr><td><strong>R11</strong></td><td>Equipo pequeño con carga académica</td><td>Alta</td><td>Media</td><td class="num">6</td><td><span class="pill bad">Abierto</span></td><td>Responsable y reemplazo por sprint; límite de trabajo en curso.</td></tr><tr><td><strong>R13</strong></td><td>El alcance crece sin control</td><td>Media</td><td>Alta</td><td class="num">6</td><td><span class="pill ok">Controlado</span></td><td>La lista de lo que el producto no es funciona como contrato.</td></tr><tr><td><strong>R15</strong></td><td>Un solo VPS: si cae, caen todas las empresas</td><td>Media</td><td>Alta</td><td class="num">6</td><td><span class="pill plan">Propuesta</span></td><td>Respaldos por empresa fuera del servidor, snapshot del VPS, runbook de restauración.</td></tr><tr><td><strong>R18</strong></td><td>Volumen de secretos sin respaldo cifrado</td><td>Media</td><td>Alta</td><td class="num">6</td><td><span class="pill plan">Propuesta</span></td><td>Mover los secretos a OpenBao y respaldar sus snapshots cifrados.</td></tr><tr><td><strong>R3</strong></td><td>Credencial QR usada como pase portador</td><td>Media</td><td>Media</td><td class="num">4</td><td><span class="pill ok">Mitigado</span></td><td>Código de 120 s emitido por el servidor y límite de intentos (SEG13).</td></tr><tr><td><strong>R6</strong></td><td>Sin paginación en los listados</td><td>Media</td><td>Media</td><td class="num">4</td><td><span class="pill bad">Abierto</span></td><td>Endpoint de resumen y paginación; los listados ya salen ordenados.</td></tr><tr><td><strong>R7</strong></td><td>La importación confía en los precios del archivo</td><td>Media</td><td>Media</td><td class="num">4</td><td><span class="pill ok">Mitigado</span></td><td>Simulación obligatoria antes de confirmar; todo o nada.</td></tr><tr><td><strong>R8</strong></td><td>API por HTTP sin TLS</td><td>Media</td><td>Media</td><td class="num">4</td><td><span class="pill ok">Mitigado</span></td><td>Caddy con Let&#x27;s Encrypt en docker-compose.tls.yml; falta definir el hosting.</td></tr><tr><td><strong>R19</strong></td><td>Alta de empresa que queda a medias</td><td>Media</td><td>Media</td><td class="num">4</td><td><span class="pill ok">Mitigado</span></td><td>Cada paso tiene su deshacer; barrido y reanudación de altas incompletas.</td></tr><tr><td><strong>R14</strong></td><td>Una empresa ve datos de otra</td><td>Baja</td><td>Alta</td><td class="num">3</td><td><span class="pill ok">Mitigado</span></td><td>Base y rol de Postgres por empresa, filtro por token y prueba que falla si falta.</td></tr><tr><td><strong>R16</strong></td><td>OpenBao sellado o llaves perdidas</td><td>Baja</td><td>Alta</td><td class="num">3</td><td><span class="pill plan">Propuesta</span></td><td>Llaves repartidas (3 de 5), procedimiento de unseal y snapshots probados.</td></tr><tr><td><strong>R12</strong></td><td>Teléfonos o etiquetas dañados en obra</td><td>Media</td><td>Baja</td><td class="num">2</td><td><span class="pill bad">Abierto</span></td><td>Etiquetas resistentes al clima y un teléfono de repuesto.</td></tr><tr><td><strong>R17</strong></td><td>Dependencia de Cloudflare para DNS y proxy</td><td>Baja</td><td>Media</td><td class="num">2</td><td><span class="pill plan">Propuesta</span></td><td>Mantener el acceso directo al VPS y los registros DNS documentados.</td></tr></tbody></table></div>
+  <p>Los riesgos R1 a R13 vienen de la matriz del informe del proyecto (§11); su estado lo actualicé con la especificación y con <code>docs/PENDIENTES.md</code>.
+  R14 a R19 son nuevos: salen de la auditoría multitenant y de la propuesta de despliegue de este informe.</p>
+  <h4>Cómo mantenerla viva</h4>
+  <ol class="steps">
+    <li>Cada riesgo tiene una persona responsable y una fecha de revisión.</li>
+    <li>En la planificación de cada sprint se repasan los de exposición 6 o más.</li>
+    <li>Cuando un riesgo se mitiga, se anota el trabajo que lo cerró (por ejemplo, SEG13) y no se borra.</li>
+    <li>Si ocurre un problema que no estaba en la lista, se agrega con su número.</li>
+  </ol>
+</section>
+
+<section id="glosario">
+  <h2>Glosario</h2>
+  <dl class="gloss">
+    <dt>API</dt><dd>La puerta por donde la app le pide cosas al servidor.</dd>
+    <dt>Tenant (empresa)</dt><dd>Cada constructora cliente. Sus datos viven separados de las demás.</dd>
+    <dt>Catálogo</dt><dd>La base de datos con la lista de empresas, planes y a qué empresa pertenece cada correo.</dd>
+    <dt>JWT</dt><dd>El "pase" digital firmado que prueba quién eres. Caduca a los 30 minutos.</dd>
+    <dt>Refresh token</dt><dd>Un segundo pase, de 7 días, que sirve para pedir uno nuevo sin escribir la clave. Cambia cada vez que se usa.</dd>
+    <dt>Kardex</dt><dd>El cuaderno de movimientos de bodega: qué entró, qué salió y quién lo recibió.</dd>
+    <dt>Cubicación</dt><dd>Calcular cuánto material hace falta para un trabajo, sumando la merma (lo que se pierde).</dd>
+    <dt>Desviación</dt><dd>La diferencia entre lo presupuestado y lo gastado.</dd>
+    <dt>Idempotencia</dt><dd>Hacer la misma petición dos veces tiene el mismo efecto que hacerla una vez.</dd>
+    <dt>Migración (Flyway)</dt><dd>Un cambio numerado y guardado en un archivo que deja la base con la estructura correcta.</dd>
+    <dt>Pool de conexiones</dt><dd>Un grupo de conexiones a la base ya abiertas, listas para usar. Hay un pool por empresa.</dd>
+    <dt>VPS</dt><dd>Un computador virtual alquilado, siempre encendido, donde corre el sistema.</dd>
+    <dt>Proxy inverso</dt><dd>Un portero que recibe las visitas y las manda a la pieza correcta. Caddy cumple este papel.</dd>
+    <dt>Unseal</dt><dd>Abrir OpenBao con varias llaves compartidas. Después de un reinicio hay que repetirlo.</dd>
+    <dt>AppRole</dt><dd>La forma en que una aplicación se identifica ante OpenBao, con un par de datos como usuario y clave.</dd>
+    <dt>Pull request (PR)</dt><dd>Pedir que mezclen tu rama con otra, para que otros la revisen primero.</dd>
+    <dt>CI</dt><dd>Integración continua: un robot que compila y prueba cada cambio antes de aceptarlo.</dd>
+    <dt>Hotfix</dt><dd>Un arreglo urgente que se aplica directo sobre lo ya entregado.</dd>
+    <dt>Exposición</dt><dd>El puntaje de un riesgo: probabilidad por impacto.</dd>
+  </dl>
+</section>
+
+<footer>
+  <p><strong>Fuentes y límites de este informe.</strong></p>
+  <ul>
+    <li>Código y documentos del repositorio, leídos el 2026-11-30: <code>README.md</code>, <code>docs/ESPECIFICACION.md</code>, <code>docs/PENDIENTES.md</code>, <code>docs/auditoria/auditoria-2026-11-19.md</code>, <code>docs/arquitectura/multitenant.html</code>, los cuatro workflows de <code>.github/workflows/</code>, <code>.github/dependabot.yml</code>, el <code>Dockerfile</code> del backend y el informe del proyecto en <code>docs/informe/</code>.</li>
+    <li>Las cantidades de pruebas, entidades y las dependencias entre paquetes se contaron en el código. El número de endpoints (106) es el de la especificación del 22-nov y no lo volví a contar.</li>
+    <li>Precios: <code>contabo.com/en/vps</code> (planes 6 y 8 con lectura parcial) y <code>cloudflare.com/plans/network-cdn.md</code>. Cambio: open.er-api.com, 30-nov-2026. Los precios cambian; confirmar al comprar.</li>
+    <li>No verifiqué que la protección de ramas y las revisiones obligatorias estén activas en GitHub. Tampoco probé la integración con OpenBao ni medí el consumo de memoria del backend.</li>
+    <li>Los diagramas siguen la skill <em>diagram-design</em> con los colores del tema de la app.</li>
+  </ul>
+</footer>
+</main></div>
+</body>
+</html>
