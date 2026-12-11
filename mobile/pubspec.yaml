@@ -48,7 +48,7 @@ dependencies:
   # de archivos de Android.
   file_picker: ^12.2.0
   qr_flutter: ^4.1.0
-  flutter_map: ^8.3.2
+  flutter_map: ^8.4.0
   # El cliente HTTP compartido de los tiles (se cierra al cerrar la app, no
   # cuando se destruye un mapa).
   http: ^1.6.0
